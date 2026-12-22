@@ -1,0 +1,535 @@
+@import 'tailwindcss';
+
+/* Classes come from resources/views only, so compiled error pages never bloat the build. */
+@source not '../../storage';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Design tokens. Every colour holds its light and its dark value. The page
+ * follows the system theme until the visitor picks one with the toggle.
+ */
+:root {
+    color-scheme: light dark;
+
+    --canvas: light-dark(#f5f7fb, #070b16);
+    --surface: light-dark(#ffffff, #0d1424);
+    --surface-muted: light-dark(#eef2f8, #0b1120);
+    --ink: light-dark(#0a1222, #e8eef9);
+    --muted: light-dark(#475268, #a2adc3);
+    --subtle: light-dark(#5f6a82, #8692ab);
+    --line: light-dark(#e1e6ef, #1b2539);
+    --line-strong: light-dark(#c9d1df, #2a3651);
+    --accent: light-dark(#2456e6, #3767f0);
+    --accent-text: light-dark(#1f4fd6, #8eb1ff);
+    --accent-soft: light-dark(#e8eefe, #111d3d);
+    --accent-line: light-dark(#bccdfa, #26407d);
+    --shadow-tint: light-dark(rgb(15 23 42 / 0.09), rgb(0 0 0 / 0.55));
+}
+
+[data-theme='light'] {
+    color-scheme: light;
+}
+
+[data-theme='dark'] {
+    color-scheme: dark;
+}
+
+@theme inline {
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-subtle: var(--subtle);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-accent: var(--accent);
+    --color-accent-text: var(--accent-text);
+    --color-accent-soft: var(--accent-soft);
+    --color-accent-line: var(--accent-line);
+
+    --shadow-card: 0 1px 2px var(--shadow-tint), 0 12px 32px -18px var(--shadow-tint);
+    --shadow-lift: 0 2px 6px var(--shadow-tint), 0 28px 56px -24px var(--shadow-tint);
+}
+
+@theme {
+    --font-sans: 'Instrument Sans', 'Alexandria', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji';
+    --font-display: 'Bricolage Grotesque', 'Alexandria', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+    --color-band: #0b1633;
+    --color-cta: #1e46c8;
+    --color-whatsapp: #25d366;
+    --color-telegram: #2aabee;
+    --color-linkedin: #0a66c2;
+    --color-screen-top: #1c3f8f;
+    --color-screen-bottom: #0a1430;
+    --color-bezel: #0b1222;
+
+    --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+
+    --animate-rise: rise 0.8s var(--ease-out-soft) both;
+    --animate-float: float 7s ease-in-out infinite;
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            translate: 0 14px;
+        }
+    }
+
+    @keyframes float {
+        50% {
+            translate: 0 -8px;
+        }
+    }
+}
+
+@layer base {
+    html {
+        scroll-padding-top: 5.5rem;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent-text);
+        outline-offset: 3px;
+    }
+
+    ::selection {
+        background-color: var(--accent-soft);
+        color: var(--ink);
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 0.35s;
+    }
+}
+
+@layer components {
+    .wrap {
+        @apply mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10;
+    }
+
+    /* Buttons */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2.5 rounded-xl px-5 py-3 text-[0.9375rem] font-semibold whitespace-nowrap transition duration-200 ease-out-soft select-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0;
+    }
+
+    .btn-primary {
+        @apply bg-accent text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_10px_24px_-12px_var(--accent)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_16px_32px_-12px_var(--accent)];
+    }
+
+    .btn-secondary {
+        @apply bg-surface text-ink shadow-card inset-ring inset-ring-line-strong hover:text-accent-text hover:inset-ring-accent-line;
+    }
+
+    .icon-btn {
+        @apply grid size-11 shrink-0 place-items-center rounded-xl text-muted transition duration-200 hover:bg-surface-muted hover:text-ink motion-reduce:transition-none;
+    }
+
+    /* Type */
+    .eyebrow {
+        @apply inline-flex items-center gap-2.5 font-mono text-xs font-medium tracking-[0.14em] text-accent-text uppercase;
+    }
+
+    .eyebrow::before {
+        content: '';
+        @apply h-px w-6 bg-current;
+    }
+
+    .section-title {
+        @apply font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance;
+    }
+
+    .section-lead {
+        @apply max-w-[62ch] text-lg leading-relaxed text-pretty text-muted;
+    }
+
+    /* Surfaces */
+    .card {
+        @apply rounded-3xl bg-surface shadow-card inset-ring inset-ring-line;
+    }
+
+    .card-hover {
+        @apply transition duration-300 ease-out-soft hover:-translate-y-1 hover:shadow-lift hover:inset-ring-accent-line motion-reduce:transition-none motion-reduce:hover:translate-y-0;
+    }
+
+    .tag {
+        @apply inline-flex items-center rounded-md bg-accent-soft px-2 py-0.5 font-mono text-xs leading-5 text-accent-text;
+    }
+
+    .chip {
+        @apply inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-sm font-medium text-ink shadow-card inset-ring inset-ring-line;
+    }
+
+    .grid-backdrop {
+        background-image:
+            linear-gradient(to right, var(--line) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse at center, black 30%, transparent 72%);
+    }
+
+    /* Navigation */
+    .nav-link {
+        @apply relative rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-ink;
+    }
+
+    .nav-link[aria-current='true'] {
+        @apply text-ink;
+    }
+
+    .nav-link::after {
+        content: '';
+        @apply absolute inset-x-3 -bottom-px h-0.5 origin-left scale-x-0 rounded-full bg-accent transition-transform duration-300 ease-out-soft;
+    }
+
+    .nav-link[aria-current='true']::after {
+        @apply scale-x-100;
+    }
+
+    .mobile-menu {
+        inset: 4.5rem 1rem auto auto;
+        transition:
+            opacity 0.2s,
+            translate 0.25s var(--ease-out-soft),
+            display 0.25s allow-discrete,
+            overlay 0.25s allow-discrete;
+
+        &:not(:popover-open) {
+            opacity: 0;
+            translate: 0 -6px;
+        }
+
+        @starting-style {
+            &:popover-open {
+                opacity: 0;
+                translate: 0 -6px;
+            }
+        }
+    }
+
+    /* Contact */
+    .contact-tile {
+        @apply flex items-center gap-4 rounded-2xl bg-white/10 p-4 text-white inset-ring inset-ring-white/15 transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:bg-white/15 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0;
+    }
+
+    .dock-action {
+        @apply grid size-12 place-items-center rounded-[0.9rem] transition-transform duration-150 hover:scale-105 focus-visible:outline-white active:scale-95 motion-reduce:transition-none;
+    }
+
+    /* The phone's app screens grow out of the icon that was tapped. */
+    .app-screen {
+        transform-origin: var(--origin-x, 50%) var(--origin-y, 50%);
+        transition:
+            transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+            opacity 160ms ease-out,
+            display 260ms allow-discrete;
+
+        @starting-style {
+            opacity: 0;
+            transform: scale(0.2);
+        }
+    }
+
+    .app-screen[hidden] {
+        display: none;
+        opacity: 0;
+        transform: scale(0.2);
+    }
+
+    /* Screenshots fan out when their app card is hovered. */
+    .screenshot-fan > * {
+        transition: translate 0.45s var(--ease-out-soft), rotate 0.45s var(--ease-out-soft);
+    }
+
+    .screenshot-fan > :nth-child(1) {
+        rotate: -4deg;
+        translate: 18% 6%;
+    }
+
+    .screenshot-fan > :nth-child(3) {
+        rotate: 4deg;
+        translate: -18% 6%;
+    }
+
+    .group:hover .screenshot-fan > :nth-child(1) {
+        rotate: -7deg;
+        translate: 4% 4%;
+    }
+
+    .group:hover .screenshot-fan > :nth-child(3) {
+        rotate: 7deg;
+        translate: -4% 4%;
+    }
+
+    /* Full-stack diagram */
+    .flow-line {
+        stroke-dasharray: 3 7;
+        animation: flow 1.4s linear infinite;
+    }
+
+    .pulse-dot::after {
+        content: '';
+        @apply absolute inset-0 rounded-full bg-inherit;
+        animation: pulse-ring 2.4s ease-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .app-screen,
+        .screenshot-fan > * {
+            transition: none;
+        }
+
+        .flow-line,
+        .pulse-dot::after {
+            animation: none;
+        }
+    }
+}
+
+/*
+ * Scroll reveals. Elements stay visible without JavaScript; if the script
+ * never runs, a fallback animation shows them after a moment.
+ */
+@layer components {
+    .js [data-reveal] {
+        transition:
+            opacity 0.8s var(--ease-out-soft),
+            translate 0.8s var(--ease-out-soft);
+        transition-delay: calc(var(--reveal-order, 0) * 90ms);
+    }
+
+    .js [data-reveal]:not([data-revealed]) {
+        opacity: 0;
+        translate: 0 22px;
+    }
+
+    .js:not([data-motion-ready]) [data-reveal]:not([data-revealed]) {
+        animation: reveal-fallback 0s 2.5s forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .js [data-reveal]:not([data-revealed]) {
+            opacity: 1;
+            translate: none;
+        }
+    }
+}
+
+/*
+ * The animated character. JavaScript sets --look-x and --look-y (-1 to 1)
+ * so the eyes and head follow the pointer, and data-action to wave or point.
+ */
+@layer components {
+    .avatar {
+        --look-x: 0;
+        --look-y: 0;
+    }
+
+    .avatar-body {
+        transform-origin: 180px 400px;
+        animation: avatar-breathe 5.5s ease-in-out infinite;
+    }
+
+    .avatar-head {
+        transform-origin: 180px 300px;
+        transform: translate(calc(var(--look-x) * 4px), calc(var(--look-y) * 2.5px))
+            rotate(calc(var(--look-x) * 2.5deg));
+        transition: transform 0.45s var(--ease-out-soft);
+    }
+
+    .avatar-iris {
+        transform: translate(calc(var(--look-x) * 3.5px), calc(var(--look-y) * 2.5px));
+        transition: transform 0.2s ease-out;
+    }
+
+    .avatar-eye {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: avatar-blink 5.8s infinite;
+    }
+
+    .avatar-brows {
+        transition: transform 0.3s var(--ease-spring);
+    }
+
+    .avatar[data-mood='happy'] .avatar-brows {
+        transform: translateY(-3.5px);
+    }
+
+    .avatar-arm {
+        transform-origin: 262px 340px;
+    }
+
+    .js .avatar-arm {
+        transform: rotate(var(--arm-rest));
+    }
+
+    .avatar[data-action='wave'] .avatar-arm {
+        animation: avatar-raise 2.9s var(--ease-out-soft) both;
+    }
+
+    .avatar[data-action='wave'] .avatar-forearm {
+        animation: avatar-wave 2.9s ease-in-out both;
+    }
+
+    .avatar[data-action='point'] .avatar-arm {
+        animation: avatar-point 0.9s var(--ease-spring) forwards;
+    }
+
+    .avatar[data-action='point'] .avatar-forearm {
+        animation: avatar-tap 1.3s ease-in-out 1s 2;
+    }
+
+    .avatar-bubble {
+        transform-origin: bottom left;
+        transition:
+            opacity 0.3s ease-out,
+            translate 0.45s var(--ease-spring),
+            scale 0.45s var(--ease-spring);
+    }
+
+    .js .avatar-bubble:not([data-visible]) {
+        opacity: 0;
+        translate: 0 10px;
+        scale: 0.92;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .avatar-body,
+        .avatar-eye,
+        .avatar[data-action] .avatar-arm,
+        .avatar[data-action] .avatar-forearm {
+            animation: none;
+        }
+
+        .avatar-head,
+        .avatar-iris,
+        .avatar-bubble {
+            transition: none;
+        }
+
+        .js .avatar-arm {
+            transform: none;
+        }
+
+        .js .avatar-bubble:not([data-visible]) {
+            opacity: 1;
+            translate: none;
+            scale: none;
+        }
+    }
+}
+
+@keyframes reveal-fallback {
+    to {
+        opacity: 1;
+        translate: none;
+    }
+}
+
+@keyframes flow {
+    to {
+        stroke-dashoffset: -20;
+    }
+}
+
+@keyframes pulse-ring {
+    0% {
+        opacity: 0.6;
+        scale: 1;
+    }
+
+    80%,
+    100% {
+        opacity: 0;
+        scale: 2.6;
+    }
+}
+
+@keyframes avatar-breathe {
+    50% {
+        transform: translateY(2px) scaleY(0.995);
+    }
+}
+
+@keyframes avatar-blink {
+    0%,
+    93%,
+    97%,
+    100% {
+        transform: scaleY(1);
+    }
+
+    95% {
+        transform: scaleY(0.08);
+    }
+}
+
+@keyframes avatar-raise {
+    0% {
+        transform: rotate(var(--arm-rest));
+    }
+
+    16% {
+        transform: rotate(-5deg);
+    }
+
+    22%,
+    80% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(var(--arm-rest));
+    }
+}
+
+@keyframes avatar-wave {
+    0%,
+    22% {
+        transform: rotate(0deg);
+    }
+
+    32% {
+        transform: rotate(-16deg);
+    }
+
+    42% {
+        transform: rotate(12deg);
+    }
+
+    52% {
+        transform: rotate(-14deg);
+    }
+
+    62% {
+        transform: rotate(10deg);
+    }
+
+    72%,
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes avatar-point {
+    from {
+        transform: rotate(var(--arm-rest));
+    }
+
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes avatar-tap {
+    50% {
+        transform: rotate(-7deg);
+    }
+}

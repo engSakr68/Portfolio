@@ -1,0 +1,60 @@
+@props(['app'])
+
+<article class="group card card-hover flex h-full flex-col overflow-hidden">
+    <div class="relative h-60 overflow-hidden bg-surface-muted">
+        <div aria-hidden="true" class="absolute inset-0 opacity-25 transition-opacity duration-500 group-hover:opacity-40" style="background: radial-gradient(70% 90% at 50% 110%, {{ $app['color'] }}, transparent)"></div>
+
+        @if ($app['screenshots'])
+            <div class="screenshot-fan absolute inset-x-0 top-7 flex justify-center px-5">
+                @foreach ($app['screenshots'] as $screenshot)
+                    <img
+                        src="{{ asset($screenshot) }}"
+                        alt="{{ $app['name'] }} screen {{ $loop->iteration }}"
+                        width="270"
+                        height="600"
+                        loading="lazy"
+                        decoding="async"
+                        @class(['w-[31%] rounded-[0.9rem] bg-surface shadow-lift ring-1 ring-black/10', 'relative z-10' => $loop->index === 1])
+                    >
+                @endforeach
+            </div>
+        @endif
+    </div>
+
+    <div class="flex flex-1 flex-col gap-4 border-t border-line p-6">
+        <div class="flex items-center gap-4">
+            <x-app-icon :$app class="size-14 rounded-2xl text-2xl" />
+            <div class="flex min-w-0 flex-col gap-0.5">
+                <h3 class="font-display text-xl leading-tight font-semibold tracking-tight">
+                    {{ $app['name'] }}
+                    @if ($app['native_name'])
+                        <span lang="ar" class="font-medium text-subtle">{{ $app['native_name'] }}</span>
+                    @endif
+                </h3>
+                <p class="text-sm text-muted">
+                    {{ $app['category'] }}@if ($app['company']) · Built at {{ $app['company'] }}@endif
+                </p>
+            </div>
+        </div>
+
+        <p class="leading-relaxed text-pretty text-muted">{{ $app['summary'] }}</p>
+
+        <ul class="flex flex-wrap gap-1.5" aria-label="Details">
+            @if ($app['role'])
+                <li class="tag">{{ $app['role'] }}</li>
+            @endif
+            @foreach ($app['platforms'] as $platform)
+                <li class="tag">{{ $platform }}</li>
+            @endforeach
+        </ul>
+
+        <div class="mt-auto flex flex-wrap gap-2 pt-2">
+            @foreach ($app['links'] as $store => $url)
+                <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $app['name'] }} on {{ $store }}" class="btn btn-secondary gap-2 rounded-lg px-3.5 py-2 text-sm">
+                    <x-icon :name="$store === 'App Store' ? 'app-store' : 'google-play'" class="size-4" />
+                    {{ $store }}
+                </a>
+            @endforeach
+        </div>
+    </div>
+</article>
