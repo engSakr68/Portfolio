@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\GitHub;
+use App\Services\PortfolioContent;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 
@@ -11,10 +12,10 @@ class PortfolioController extends Controller
     /**
      * Show the portfolio page.
      */
-    public function __invoke(GitHub $github): View
+    public function __invoke(GitHub $github, PortfolioContent $content): View
     {
-        $profile = config('portfolio.profile');
-        $apps = collect(config('portfolio.apps'));
+        $profile = $content->profile();
+        $apps = collect($content->apps());
 
         [$publishedApps, $otherApps] = $apps->partition(fn (array $app): bool => $app['links'] !== []);
 
@@ -28,9 +29,10 @@ class PortfolioController extends Controller
             'industries' => config('portfolio.industries'),
             'expertise' => config('portfolio.expertise'),
             'stack' => config('portfolio.stack'),
-            'experience' => config('portfolio.experience'),
+            'experience' => $content->experience(),
             'education' => config('portfolio.education'),
             'github' => $github->profile($profile['github']['username']),
+            'cv' => $content->cv(),
         ]);
     }
 

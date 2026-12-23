@@ -1,4 +1,4 @@
-@props(['profile', 'stats', 'contactLinks'])
+@props(['profile', 'stats', 'contactLinks', 'cv' => null])
 
 <section id="top" aria-labelledby="hero-heading" class="relative isolate -mt-16 overflow-hidden pt-16 sm:-mt-18 sm:pt-18">
     <div aria-hidden="true" class="grid-backdrop pointer-events-none absolute inset-0 -z-10 opacity-80"></div>
@@ -29,6 +29,12 @@
                     <x-icon name="arrow-right" class="size-4.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                 </a>
                 <a href="#apps" class="btn btn-secondary">See published apps</a>
+                @if ($cv)
+                    <a href="{{ route('cv.download') }}" class="btn btn-secondary">
+                        <x-icon name="download" class="size-4.5" />
+                        Download My CV
+                    </a>
+                @endif
                 <div class="flex items-center gap-0.5 sm:ml-1">
                     <a href="{{ $profile['linkedin'] }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="icon-btn"><x-icon name="linkedin" class="size-5" /></a>
                     <a href="{{ $profile['github']['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="icon-btn"><x-icon name="github" class="size-5" /></a>

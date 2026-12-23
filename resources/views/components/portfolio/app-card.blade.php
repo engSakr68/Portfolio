@@ -8,13 +8,18 @@
             <div class="screenshot-fan absolute inset-x-0 top-7 flex justify-center px-5">
                 @foreach ($app['screenshots'] as $screenshot)
                     <img
-                        src="{{ asset($screenshot) }}"
+                        src="{{ \App\Support\PortfolioAsset::url($screenshot) }}"
                         alt="{{ $app['name'] }} screen {{ $loop->iteration }}"
-                        width="270"
-                        height="600"
+                        width="{{ ($app['screenshot_shape'] ?? 'phone') === 'tablet' ? 480 : 270 }}"
+                        height="{{ ($app['screenshot_shape'] ?? 'phone') === 'tablet' ? 360 : 600 }}"
                         loading="lazy"
                         decoding="async"
-                        @class(['w-[31%] rounded-[0.9rem] bg-surface shadow-lift ring-1 ring-black/10', 'relative z-10' => $loop->index === 1])
+                        @class([
+                            'bg-surface shadow-lift ring-1 ring-black/10',
+                            'w-[31%] rounded-[0.9rem]' => ($app['screenshot_shape'] ?? 'phone') !== 'tablet',
+                            'w-[46%] rounded-xl' => ($app['screenshot_shape'] ?? 'phone') === 'tablet',
+                            'relative z-10' => $loop->index === 1,
+                        ])
                     >
                 @endforeach
             </div>

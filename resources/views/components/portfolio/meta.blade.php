@@ -11,7 +11,7 @@
         'jobTitle' => $profile['title'],
         'description' => $profile['description'],
         'url' => route('home'),
-        'image' => asset($profile['photo']),
+        'image' => \App\Support\PortfolioAsset::url($profile['photo']),
         'email' => 'mailto:'.$profile['email'],
         'address' => [
             '@type' => 'PostalAddress',

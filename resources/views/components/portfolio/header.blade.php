@@ -1,4 +1,4 @@
-@props(['profile'])
+@props(['profile', 'cv' => null])
 
 @php
     $sections = [
@@ -14,7 +14,7 @@
     <div class="wrap flex h-16 items-center gap-3 sm:h-18">
         <a href="#top" aria-label="{{ $profile['name'] }}, back to top" class="group mr-auto flex items-center gap-3 rounded-full">
             <span class="shrink-0 rounded-full bg-accent-line p-0.5 shadow-card transition duration-300 ease-out-soft group-hover:scale-106 group-hover:bg-accent group-focus-visible:bg-accent motion-reduce:transition-none motion-reduce:group-hover:scale-100">
-                <img src="{{ asset($profile['avatar']) }}" alt="" width="128" height="128" decoding="async" class="size-9 rounded-full bg-[#e3eafb] object-cover sm:size-10">
+                <img src="{{ \App\Support\PortfolioAsset::url($profile['avatar']) }}" alt="" width="128" height="128" decoding="async" class="size-9 rounded-full bg-[#e3eafb] object-cover sm:size-10">
             </span>
             <span class="font-display text-[1.0625rem] font-semibold tracking-tight max-[22rem]:sr-only">{{ $profile['name'] }}</span>
         </a>
@@ -33,6 +33,12 @@
                 <x-icon name="moon" class="size-5 dark:hidden" />
                 <x-icon name="sun" class="hidden size-5 dark:block" />
             </button>
+            @if ($cv)
+                <a href="{{ route('cv.download') }}" class="btn btn-secondary ml-1 hidden px-3.5 py-2 text-sm sm:inline-flex">
+                    <x-icon name="download" class="size-4" />
+                    Download My CV
+                </a>
+            @endif
             <a href="#contact" class="btn btn-primary ml-2 hidden px-4 py-2.5 text-sm sm:inline-flex">Let’s talk</a>
             <button type="button" popovertarget="mobile-menu" aria-label="Open menu" class="icon-btn cursor-pointer lg:hidden"><x-icon name="menu" class="size-5" /></button>
         </div>
@@ -43,6 +49,9 @@
             @foreach ($sections as $id => $label)
                 <li><a href="#{{ $id }}" data-nav-link class="flex rounded-xl px-4 py-3 font-medium hover:bg-surface-muted aria-[current=true]:text-accent-text">{{ $label }}</a></li>
             @endforeach
+            @if ($cv)
+                <li><a href="{{ route('cv.download') }}" class="flex rounded-xl px-4 py-3 font-medium hover:bg-surface-muted">Download My CV</a></li>
+            @endif
         </ul>
     </nav>
 </header>

@@ -141,6 +141,10 @@
                     @case('graduation')
                         <path d="M22 10 12 5 2 10l10 5 10-5zM6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5" />
                         @break
+
+                    @case('download')
+                        <path d="M12 3v12M7 11l5 5 5-5M5 21h14" />
+                        @break
                 @endswitch
             </g>
     @endswitch

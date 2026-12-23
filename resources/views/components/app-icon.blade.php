@@ -3,7 +3,7 @@
 {{-- The store icon when the app has one, otherwise a lettered tile in the app's colour. --}}
 @if ($app['icon'])
     <img
-        src="{{ asset($app['icon']) }}"
+        src="{{ \App\Support\PortfolioAsset::url($app['icon']) }}"
         alt=""
         width="256"
         height="256"

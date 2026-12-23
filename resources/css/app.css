@@ -127,6 +127,10 @@
         @apply bg-surface text-ink shadow-card inset-ring inset-ring-line-strong hover:text-accent-text hover:inset-ring-accent-line;
     }
 
+    .field {
+        @apply w-full rounded-xl border-0 bg-surface px-3.5 py-2.5 text-ink shadow-card inset-ring inset-ring-line-strong outline-none focus:inset-ring-accent-line;
+    }
+
     .icon-btn {
         @apply grid size-11 shrink-0 place-items-center rounded-xl text-muted transition duration-200 hover:bg-surface-muted hover:text-ink motion-reduce:transition-none;
     }
