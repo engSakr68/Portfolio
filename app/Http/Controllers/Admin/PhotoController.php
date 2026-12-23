@@ -4,35 +4,61 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PortfolioProfile;
+use App\Rules\UploadableImage;
+use App\Services\PortfolioUploads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class PhotoController extends Controller
 {
-    public function store(Request $request): RedirectResponse
+    public function edit(): View
     {
-        $validated = $request->validate([
-            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        return view('admin.profile', ['profile' => PortfolioProfile::query()->firstOrFail()]);
+    }
+
+    public function store(Request $request, PortfolioUploads $uploads): RedirectResponse
+    {
+        $request->validate([
+            'photo' => ['required', 'bail', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192', new UploadableImage],
+        ], [
+            'photo.max' => 'The photo can be up to 8 MB.',
         ]);
 
-        $path = $validated['photo']->store('portfolio', 'public');
-        $publicPath = 'storage/'.$path;
+        $profile = PortfolioProfile::query()->firstOrFail();
+        $replaced = [$profile->previous_photo, $profile->previous_avatar];
+        $file = $request->file('photo');
 
-        $profile = PortfolioProfile::query()->first() ?? new PortfolioProfile;
-        $previous = [$profile->photo, $profile->avatar];
+        $profile->update([
+            'previous_photo' => $profile->photo,
+            'previous_avatar' => $profile->avatar,
+            'photo' => $uploads->storeFitted($file, 1200, 1200),
+            'avatar' => $uploads->storeSquare($file, 256),
+        ]);
 
-        $profile->fill([
-            'photo' => $publicPath,
-            'avatar' => $publicPath,
-        ])->save();
+        $uploads->delete(...$replaced);
 
-        foreach (array_unique(array_filter($previous)) as $old) {
-            if (str_starts_with($old, 'storage/portfolio/')) {
-                Storage::disk('public')->delete(substr($old, strlen('storage/')));
-            }
+        return redirect()->route('admin.profile.edit')->with('status', 'Your new photo is on the site.');
+    }
+
+    /**
+     * Swap the current photo with the one before it. Restoring twice brings the newer one back.
+     */
+    public function restore(): RedirectResponse
+    {
+        $profile = PortfolioProfile::query()->firstOrFail();
+
+        if ($profile->previous_photo === null) {
+            return redirect()->route('admin.profile.edit');
         }
 
-        return back()->with('status', 'Profile photo updated.');
+        $profile->update([
+            'photo' => $profile->previous_photo,
+            'avatar' => $profile->previous_avatar,
+            'previous_photo' => $profile->photo,
+            'previous_avatar' => $profile->avatar,
+        ]);
+
+        return redirect()->route('admin.profile.edit')->with('status', 'The previous photo is back on the site.');
     }
 }

@@ -11,13 +11,12 @@ class EnsureAdmin
 {
     public function __construct(private AdminOtp $otp) {}
 
+    /**
+     * Runs after the "auth" middleware, so only a signed-in user who isn't the administrator is turned away here.
+     */
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
-
-        if ($user === null || ! $this->otp->isAdminEmail((string) $user->email)) {
-            return redirect()->guest(route('admin.login'));
-        }
+        abort_unless($this->otp->isAdminEmail((string) $request->user()?->email), 403);
 
         return $next($request);
     }

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\PortfolioCv;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
@@ -59,7 +60,7 @@ class PortfolioAdminContentTest extends TestCase
         Storage::fake('local');
         $this->seed();
 
-        $admin = \App\Models\User::factory()->create(['email' => 'mohamedsabersakr@gmail.com']);
+        $admin = User::factory()->create(['email' => config('admin.email')]);
 
         $this->actingAs($admin)
             ->post('/admin/cv', [
@@ -75,6 +76,6 @@ class PortfolioAdminContentTest extends TestCase
 
         $this->get('/cv')
             ->assertOk()
-            ->assertDownload('mohamed-saber-cv.pdf');
+            ->assertDownload('Mohamed_Saber_CV.pdf');
     }
 }

@@ -1,72 +1,36 @@
-<x-admin-layout title="Dashboard">
-    <div class="flex flex-col gap-8">
-        <div>
-            <p class="eyebrow">Dashboard</p>
-            <h1 class="mt-3 font-display text-3xl font-semibold tracking-tight">Portfolio content</h1>
-            <p class="mt-3 max-w-2xl leading-relaxed text-muted">Upload a CV, replace the profile photo, and edit projects or experience. Public pages read the saved values.</p>
-        </div>
-
-        <section class="card grid gap-6 p-6 lg:grid-cols-[8rem_1fr]">
-            <img src="{{ \App\Support\PortfolioAsset::url($profile['avatar']) }}" alt="" width="128" height="128" class="size-28 rounded-2xl object-cover inset-ring inset-ring-line">
-            <div class="flex flex-col gap-4">
-                <h2 class="font-display text-xl font-semibold">Profile photo</h2>
-                <p class="text-sm text-muted">JPG, PNG, or WebP, up to 4 MB. This replaces the header avatar.</p>
-                <form method="POST" action="{{ route('admin.photo.store') }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3">
-                    @csrf
-                    <input class="field max-w-sm" type="file" name="photo" accept="image/png,image/jpeg,image/webp" required>
-                    <button type="submit" class="btn btn-primary">Save photo</button>
-                </form>
-                @error('photo')
-                    <p class="text-sm text-red-600">{{ $message }}</p>
-                @enderror
+<x-admin-layout title="Overview" lead="Changes you save here show on the site right away.">
+    <dl class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        @foreach ([
+            ['label' => 'Projects', 'value' => $projectCount, 'note' => 'in total'],
+            ['label' => 'Published projects', 'value' => $publishedProjectCount, 'note' => ($projectCount - $publishedProjectCount).' hidden'],
+            ['label' => 'Experience entries', 'value' => $experienceCount, 'note' => ($experienceCount - $publishedExperienceCount).' hidden'],
+            ['label' => 'CV', 'value' => $cv ? 'Live' : 'None', 'note' => $cv ? 'Updated '.$cv->created_at->format('j M Y') : 'Download button hidden'],
+        ] as $stat)
+            <div class="card flex flex-col gap-1 p-5">
+                <dt class="text-sm text-muted">{{ $stat['label'] }}</dt>
+                <dd class="font-display text-3xl font-semibold tracking-tight tabular-nums">{{ $stat['value'] }}</dd>
+                <dd class="text-sm text-subtle">{{ $stat['note'] }}</dd>
             </div>
-        </section>
+        @endforeach
+    </dl>
 
-        <section class="card flex flex-col gap-4 p-6">
-            <h2 class="font-display text-xl font-semibold">CV</h2>
-            @if ($cv)
-                <p class="text-sm text-muted">Current file: {{ $cv->original_name }}. <a href="{{ route('cv.download') }}" class="text-accent-text hover:underline">Download</a></p>
-            @else
-                <p class="text-sm text-muted">No CV is published. The public download stays hidden until you upload a PDF.</p>
-            @endif
-            <form method="POST" action="{{ route('admin.cv.store') }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3">
-                @csrf
-                <input class="field max-w-sm" type="file" name="cv" accept="application/pdf" required>
-                <button type="submit" class="btn btn-primary">Save CV</button>
-            </form>
-            @error('cv')
-                <p class="text-sm text-red-600">{{ $message }}</p>
-            @enderror
-        </section>
-
-        <section class="flex flex-col gap-4">
-            <h2 class="font-display text-xl font-semibold">Projects</h2>
-            <ul class="grid gap-3">
-                @foreach ($projects as $project)
-                    <li class="card flex flex-wrap items-center justify-between gap-3 p-4">
-                        <div>
-                            <p class="font-medium">{{ $project->name }}</p>
-                            <p class="text-sm text-muted">{{ $project->role ?: 'Role not set' }}</p>
-                        </div>
-                        <a href="{{ route('admin.projects.edit', $project) }}" class="btn btn-secondary px-3.5 py-2 text-sm">Edit</a>
-                    </li>
-                @endforeach
-            </ul>
-        </section>
-
-        <section class="flex flex-col gap-4">
-            <h2 class="font-display text-xl font-semibold">Experience</h2>
-            <ul class="grid gap-3">
-                @foreach ($experiences as $experience)
-                    <li class="card flex flex-wrap items-center justify-between gap-3 p-4">
-                        <div>
-                            <p class="font-medium">{{ $experience->company }}</p>
-                            <p class="text-sm text-muted">{{ $experience->role }} · {{ $experience->period }}</p>
-                        </div>
-                        <a href="{{ route('admin.experience.edit', $experience) }}" class="btn btn-secondary px-3.5 py-2 text-sm">Edit</a>
-                    </li>
-                @endforeach
-            </ul>
-        </section>
-    </div>
+    <h2 class="mt-10 mb-4 font-display text-xl font-semibold tracking-tight">What would you like to change?</h2>
+    <ul class="grid gap-4 sm:grid-cols-2">
+        @foreach ([
+            ['route' => 'admin.projects.create', 'icon' => 'plus', 'title' => 'Add a project', 'text' => 'Name, description, store links, icon and screenshots.'],
+            ['route' => 'admin.experience.create', 'icon' => 'briefcase', 'title' => 'Add a job', 'text' => 'Company, title, dates and what you achieved.'],
+            ['route' => 'admin.cv.edit', 'icon' => 'document', 'title' => $cv ? 'Replace your CV' : 'Upload your CV', 'text' => 'One PDF. Visitors always get the latest.'],
+            ['route' => 'admin.profile.edit', 'icon' => 'user', 'title' => 'Change your photo', 'text' => 'Shown in the site’s header and to search engines.'],
+        ] as $link)
+            <li>
+                <a href="{{ route($link['route']) }}" class="card card-hover flex h-full items-start gap-4 p-5">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text"><x-icon :name="$link['icon']" class="size-5" /></span>
+                    <span class="flex flex-col gap-1">
+                        <span class="font-medium">{{ $link['title'] }}</span>
+                        <span class="text-sm leading-relaxed text-muted">{{ $link['text'] }}</span>
+                    </span>
+                </a>
+            </li>
+        @endforeach
+    </ul>
 </x-admin-layout>

@@ -3,64 +3,123 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SaveProjectRequest;
 use App\Models\PortfolioProject;
+use App\Services\PortfolioUploads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
-    public function edit(PortfolioProject $project)
+    public function __construct(private PortfolioUploads $uploads) {}
+
+    public function index(): View
     {
-        return view('admin.project', ['project' => $project]);
+        return view('admin.projects.index', [
+            'projects' => PortfolioProject::query()->inDisplayOrder()->get(),
+        ]);
     }
 
-    public function update(Request $request, PortfolioProject $project): RedirectResponse
+    public function create(): View
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'label' => ['required', 'string', 'max:40'],
-            'summary' => ['required', 'string', 'max:1000'],
-            'category' => ['nullable', 'string', 'max:80'],
-            'company' => ['nullable', 'string', 'max:80'],
-            'role' => ['nullable', 'string', 'max:80'],
-            'google_play' => ['nullable', 'url', 'max:255'],
-            'app_store' => ['nullable', 'url', 'max:255'],
-            'icon' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'screenshots' => ['nullable', 'array', 'max:3'],
-            'screenshots.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        return view('admin.projects.form', ['project' => new PortfolioProject]);
+    }
+
+    public function store(SaveProjectRequest $request): RedirectResponse
+    {
+        $project = new PortfolioProject([
+            'slug' => $this->uniqueSlug($request->validated('name')),
+            'glyph' => Str::upper(Str::substr($request->validated('name'), 0, 1)),
         ]);
 
-        $links = array_filter([
-            'Google Play' => $validated['google_play'] ?? null,
-            'App Store' => $validated['app_store'] ?? null,
-        ]);
+        $this->fill($project, $request);
+        $project->saveFirst();
 
-        $project->fill([
-            'name' => $validated['name'],
-            'label' => $validated['label'],
-            'summary' => $validated['summary'],
-            'category' => $validated['category'] ?? null,
-            'company' => $validated['company'] ?: null,
-            'role' => $validated['role'] ?: null,
-            'links' => $links,
-            'slug' => $project->slug ?: Str::slug($validated['name']),
-        ]);
+        return redirect()->route('admin.projects.index')->with('status', "{$project->name} was added at the top of the list.");
+    }
 
-        if ($request->hasFile('icon')) {
-            $project->icon = 'storage/'.$request->file('icon')->store('portfolio', 'public');
-        }
+    public function edit(PortfolioProject $project): View
+    {
+        return view('admin.projects.form', ['project' => $project]);
+    }
 
-        if ($request->hasFile('screenshots')) {
-            $paths = [];
-            foreach ($request->file('screenshots') as $screenshot) {
-                $paths[] = 'storage/'.$screenshot->store('portfolio', 'public');
-            }
-            $project->screenshots = $paths;
-        }
+    public function update(SaveProjectRequest $request, PortfolioProject $project): RedirectResponse
+    {
+        $before = $this->images($project);
 
+        $this->fill($project, $request);
         $project->save();
 
-        return redirect()->route('admin.dashboard')->with('status', 'Project updated.');
+        $this->uploads->delete(...array_diff($before, $this->images($project)));
+
+        return redirect()->route('admin.projects.index')->with('status', "{$project->name} was saved.");
+    }
+
+    public function destroy(PortfolioProject $project): RedirectResponse
+    {
+        $project->delete();
+        $this->uploads->delete(...$this->images($project));
+
+        return redirect()->route('admin.projects.index')->with('status', "{$project->name} was deleted.");
+    }
+
+    public function move(Request $request, PortfolioProject $project): RedirectResponse
+    {
+        $project->move($request->validate(['direction' => ['required', Rule::in(['up', 'down'])]])['direction']);
+
+        return redirect()->route('admin.projects.index');
+    }
+
+    public function publish(Request $request, PortfolioProject $project): RedirectResponse
+    {
+        $project->update(['is_published' => $request->boolean('is_published')]);
+
+        return redirect()->route('admin.projects.index')
+            ->with('status', $project->name.($project->is_published ? ' is on the site.' : ' is hidden from the site.'));
+    }
+
+    private function fill(PortfolioProject $project, SaveProjectRequest $request): void
+    {
+        $project->fill($request->details());
+
+        if ($request->hasFile('icon')) {
+            $project->icon = $this->uploads->storeSquare($request->file('icon'), 256);
+        } elseif ($request->boolean('remove_icon')) {
+            $project->icon = null;
+        }
+
+        $newScreenshots = $request->file('screenshots', []);
+
+        if ($newScreenshots !== []) {
+            $project->screenshot_shape = $this->uploads->isTabletShaped(head($newScreenshots)) ? 'tablet' : 'phone';
+        }
+
+        $project->screenshots = [
+            ...$request->keptScreenshots(),
+            ...array_map(fn ($file): string => $this->uploads->storeFitted($file, 1100, 1200), array_values($newScreenshots)),
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function images(PortfolioProject $project): array
+    {
+        return array_values(array_filter([$project->icon, ...($project->screenshots ?? [])]));
+    }
+
+    private function uniqueSlug(string $name): string
+    {
+        $base = Str::slug($name) ?: 'project';
+        $slug = $base;
+
+        for ($number = 2; PortfolioProject::query()->where('slug', $slug)->exists(); $number++) {
+            $slug = "{$base}-{$number}";
+        }
+
+        return $slug;
     }
 }

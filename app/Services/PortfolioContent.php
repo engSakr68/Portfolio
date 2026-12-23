@@ -6,14 +6,57 @@ use App\Models\PortfolioCv;
 use App\Models\PortfolioExperience;
 use App\Models\PortfolioProfile;
 use App\Models\PortfolioProject;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * The portfolio's content: what the admin saved in the database, or what
+ * config/portfolio.php says until that content has been imported.
+ */
 class PortfolioContent
 {
-    public function ready(): bool
+    private ?bool $isManaged = null;
+
+    /**
+     * @param  bool  $usesDatabase  Pass false to read config/portfolio.php only and never open a database connection.
+     */
+    public function __construct(public readonly bool $usesDatabase = true) {}
+
+    /**
+     * Whether the database holds the content. From then on a list the admin emptied stays empty.
+     */
+    public function isManaged(): bool
     {
-        return Schema::hasTable('portfolio_projects')
-            && PortfolioProject::query()->exists();
+        return $this->isManaged ??= $this->usesDatabase
+            && Schema::hasTable('portfolio_profiles')
+            && PortfolioProfile::query()->exists();
+    }
+
+    /**
+     * Copy config/portfolio.php into the database, once, so the admin can edit it.
+     */
+    public function importDefaults(): void
+    {
+        if ($this->isManaged()) {
+            return;
+        }
+
+        DB::transaction(function (): void {
+            PortfolioProfile::query()->create([
+                'photo' => config('portfolio.profile.photo'),
+                'avatar' => config('portfolio.profile.avatar'),
+            ]);
+
+            foreach (array_values(config('portfolio.apps')) as $position => $app) {
+                PortfolioProject::query()->create([...$app, 'sort_order' => $position]);
+            }
+
+            foreach (array_values(config('portfolio.experience')) as $position => $job) {
+                PortfolioExperience::query()->create([...$job, 'sort_order' => $position]);
+            }
+        });
+
+        $this->isManaged = true;
     }
 
     /**
@@ -21,23 +64,12 @@ class PortfolioContent
      */
     public function profile(): array
     {
-        $profile = config('portfolio.profile');
+        $stored = $this->isManaged() ? PortfolioProfile::query()->first() : null;
 
-        if (! Schema::hasTable('portfolio_profiles')) {
-            return $profile;
-        }
-
-        $stored = PortfolioProfile::query()->first();
-
-        if ($stored?->photo) {
-            $profile['photo'] = $stored->photo;
-        }
-
-        if ($stored?->avatar) {
-            $profile['avatar'] = $stored->avatar;
-        }
-
-        return $profile;
+        return [
+            ...config('portfolio.profile'),
+            ...array_filter(['photo' => $stored?->photo, 'avatar' => $stored?->avatar]),
+        ];
     }
 
     /**
@@ -45,16 +77,11 @@ class PortfolioContent
      */
     public function apps(): array
     {
-        if (! $this->ready()) {
-            return config('portfolio.apps');
-        }
+        $projects = $this->isManaged()
+            ? PortfolioProject::query()->published()->inDisplayOrder()->get()
+            : collect(config('portfolio.apps'))->map(fn (array $app): PortfolioProject => new PortfolioProject($app));
 
-        return PortfolioProject::query()
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get()
-            ->map(fn (PortfolioProject $project): array => $project->toPortfolioArray())
-            ->all();
+        return $projects->map(fn (PortfolioProject $project): array => $project->toPortfolioArray())->values()->all();
     }
 
     /**
@@ -62,25 +89,16 @@ class PortfolioContent
      */
     public function experience(): array
     {
-        if (! Schema::hasTable('portfolio_experiences') || ! PortfolioExperience::query()->exists()) {
-            return config('portfolio.experience');
-        }
+        $jobs = $this->isManaged()
+            ? PortfolioExperience::query()->published()->inDisplayOrder()->get()
+            : collect(config('portfolio.experience'))->map(fn (array $job): PortfolioExperience => new PortfolioExperience($job));
 
-        return PortfolioExperience::query()
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get()
-            ->map(fn (PortfolioExperience $experience): array => $experience->toPortfolioArray())
-            ->all();
+        return $jobs->map(fn (PortfolioExperience $job): array => $job->toPortfolioArray())->values()->all();
     }
 
     public function cv(): ?PortfolioCv
     {
-        if (! Schema::hasTable('portfolio_cvs')) {
-            return null;
-        }
-
-        $cv = PortfolioCv::query()->latest('id')->first();
+        $cv = $this->isManaged() ? PortfolioCv::query()->latest('id')->first() : null;
 
         return $cv?->existsOnDisk() ? $cv : null;
     }

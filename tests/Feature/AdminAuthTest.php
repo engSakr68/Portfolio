@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\AdminLoginCodeMail;
 use App\Models\AdminOtpCode;
+use App\Services\AdminOtp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -34,7 +35,7 @@ class AdminAuthTest extends TestCase
         Mail::fake();
         Log::spy();
 
-        $this->post('/admin/login', ['email' => 'mohamedsabersakr@gmail.com'])
+        $this->post('/admin/login', ['email' => config('admin.email')])
             ->assertRedirect(route('admin.login.verify'));
 
         Mail::assertSent(AdminLoginCodeMail::class, function (AdminLoginCodeMail $mail): bool {
@@ -72,7 +73,7 @@ class AdminAuthTest extends TestCase
 
         $this->seed();
 
-        $this->post('/admin/login', ['email' => 'mohamedsabersakr@gmail.com']);
+        $this->post('/admin/login', ['email' => config('admin.email')]);
 
         $code = Mail::sent(AdminLoginCodeMail::class)->first()->code;
 
@@ -81,17 +82,20 @@ class AdminAuthTest extends TestCase
 
         $this->get('/admin')
             ->assertOk()
-            ->assertSee('Portfolio content')
+            ->assertSee('Published projects');
+
+        $this->get('/admin/projects')
             ->assertSee('GymLeads FrontDesk')
             ->assertSee('O2 Performance');
     }
 
-    public function test_log_mailer_does_not_send_or_store_the_plain_code(): void
+    public function test_log_mailer_on_a_local_machine_does_not_send_or_store_the_plain_code(): void
     {
         Mail::fake();
         config(['mail.default' => 'log']);
+        $this->app['env'] = 'local';
 
-        $this->post('/admin/login', ['email' => 'mohamedsabersakr@gmail.com']);
+        $this->app->make(AdminOtp::class)->issue(config('admin.email'), 'browser');
 
         Mail::assertNothingSent();
         $this->assertSame(1, AdminOtpCode::query()->count());

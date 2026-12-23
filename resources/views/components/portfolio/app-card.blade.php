@@ -23,6 +23,14 @@
                     >
                 @endforeach
             </div>
+        @else
+            <div class="grid h-full place-items-center">
+                <x-app-icon :$app class="size-28 rounded-[1.75rem] text-6xl shadow-lift" />
+            </div>
+        @endif
+
+        @if ($app['is_featured'])
+            <span class="absolute top-4 left-4 z-20 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white shadow-card">Featured</span>
         @endif
     </div>
 
@@ -37,7 +45,7 @@
                     @endif
                 </h3>
                 <p class="text-sm text-muted">
-                    {{ $app['category'] }}@if ($app['company']) · Built at {{ $app['company'] }}@endif
+                    {{ collect([$app['category'], $app['company'] ? 'Built at '.$app['company'] : null])->filter()->join(' · ') }}
                 </p>
             </div>
         </div>
@@ -48,15 +56,15 @@
             @if ($app['role'])
                 <li class="tag">{{ $app['role'] }}</li>
             @endif
-            @foreach ($app['platforms'] as $platform)
-                <li class="tag">{{ $platform }}</li>
+            @foreach ([...$app['platforms'], ...$app['technologies']] as $detail)
+                <li class="tag">{{ $detail }}</li>
             @endforeach
         </ul>
 
         <div class="mt-auto flex flex-wrap gap-2 pt-2">
             @foreach ($app['links'] as $store => $url)
                 <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $app['name'] }} on {{ $store }}" class="btn btn-secondary gap-2 rounded-lg px-3.5 py-2 text-sm">
-                    <x-icon :name="$store === 'App Store' ? 'app-store' : 'google-play'" class="size-4" />
+                    <x-store-icon :$store class="size-4" />
                     {{ $store }}
                 </a>
             @endforeach

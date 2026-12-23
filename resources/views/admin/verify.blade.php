@@ -1,28 +1,26 @@
-<x-admin-layout title="Enter code">
-    <div class="mx-auto max-w-md">
-        <p class="eyebrow">Admin</p>
-        <h1 class="mt-3 font-display text-3xl font-semibold tracking-tight">Enter the login code</h1>
-        <p class="mt-3 leading-relaxed text-muted">The code expires in {{ config('admin.otp_ttl_minutes') }} minutes.</p>
+<x-admin-layout title="Enter the login code" lead="The code works for {{ config('admin.otp_ttl_minutes') }} minutes, once, and only in this browser.">
+    @if (app()->environment('local') && config('mail.default') === 'log')
+        <p class="card mb-6 p-4 text-sm leading-relaxed text-muted">
+            Email isn’t set up on this computer, so no code was sent. To see one, run <code class="font-mono text-ink">php artisan admin:otp</code> in the project folder.
+        </p>
+    @endif
 
-        @if (app()->environment('local') && config('mail.default') === 'log')
-            <p class="card mt-6 p-4 text-sm leading-relaxed text-muted">
-                Mail is set to <span class="font-mono">log</span>, so this preview does not send email and does not write the code to the log.
-                On this machine, run <span class="font-mono">php artisan admin:otp</span> to print a local code.
-            </p>
-        @endif
+    <form method="POST" action="{{ route('admin.login.verify.store') }}" class="card flex flex-col gap-5 p-6">
+        @csrf
+        <x-admin.field name="code" label="Six-digit code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus autocomplete="one-time-code" class="font-mono text-lg tracking-[0.4em]" />
+        <button type="submit" data-busy-label="Checking…" class="btn btn-primary cursor-pointer">Sign in</button>
+    </form>
 
-        <form method="POST" action="{{ route('admin.login.verify.store') }}" class="card mt-8 flex flex-col gap-4 p-6">
+    @error('email')
+        <p class="mt-5 text-sm font-medium text-red-600 dark:text-red-400" role="alert">{{ $message }}</p>
+    @enderror
+
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <form method="POST" action="{{ route('admin.login.store') }}">
             @csrf
-            <label class="flex flex-col gap-2 text-sm font-medium">
-                Six-digit code
-                <input class="field tracking-[0.4em]" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code">
-            </label>
-            @error('code')
-                <p class="text-sm text-red-600">{{ $message }}</p>
-            @enderror
-            <button type="submit" class="btn btn-primary">Continue</button>
+            <input type="hidden" name="email" value="{{ $email }}">
+            <button type="submit" data-resend-in="{{ $resendIn }}" data-busy-label="Sending…" class="cursor-pointer font-medium text-accent-text hover:underline disabled:cursor-default disabled:text-muted disabled:no-underline">Send a new code</button>
         </form>
-
-        <p class="mt-4 text-sm text-muted"><a href="{{ route('admin.login') }}" class="text-accent-text hover:underline">Use a different email</a></p>
+        <a href="{{ route('admin.login') }}" class="font-medium text-muted hover:text-ink">Use a different email</a>
     </div>
 </x-admin-layout>

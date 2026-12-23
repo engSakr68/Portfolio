@@ -14,6 +14,6 @@ class CvDownloadController extends Controller
 
         abort_if($cv === null, 404);
 
-        return Storage::disk($cv->disk)->download($cv->path, $cv->original_name);
+        return Storage::disk($cv->disk)->download($cv->path, $cv->downloadName());
     }
 }

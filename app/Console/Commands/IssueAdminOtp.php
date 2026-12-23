@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('admin:otp')]
-#[Description('Print a local admin login code when mail is not configured to send')]
+#[Description('Show a login code on your own machine when no mail is configured')]
 class IssueAdminOtp extends Command
 {
     public function handle(AdminOtp $otp): int
@@ -21,7 +21,13 @@ class IssueAdminOtp extends Command
 
         $code = $otp->issueForLocalConsole();
 
-        $this->warn('Local preview only. This code is shown here because MAIL_MAILER=log does not send email.');
+        if ($code === null) {
+            $this->error('Enter your email on the admin login page first, then run this again.');
+
+            return self::FAILURE;
+        }
+
+        $this->warn('Local preview only. Type this code into the browser you entered your email in:');
         $this->line($code);
 
         return self::SUCCESS;

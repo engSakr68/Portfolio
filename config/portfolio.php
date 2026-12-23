@@ -7,7 +7,9 @@ return [
     | Profile
     |--------------------------------------------------------------------------
     |
-    | Everything shown on the portfolio page lives in this file. The content
+    | The content the site starts with. The first admin login copies the apps,
+    | experience and photo into the database; edit those in the admin from then
+    | on. The static export always reads them from this file. The content
     | comes from the public LinkedIn profile and the store listings linked
     | below. Only add facts that can be checked.
     |
@@ -366,6 +368,8 @@ return [
     'experience' => [
         [
             'period' => 'Mar 2023 – Nov 2026',
+            'started_on' => '2023-03-01',
+            'ended_on' => '2026-11-01',
             'role' => 'Senior Flutter Developer',
             'company' => 'PayChoice',
             'logo' => 'images/companies/paychoice.webp',
@@ -380,11 +384,13 @@ return [
         ],
         [
             'period' => 'Oct 2019 – Feb 2023',
+            'started_on' => '2019-10-01',
+            'ended_on' => '2023-02-01',
             'role' => 'Flutter Developer / Mobile Software Engineer',
             'company' => 'MolTaqa',
             'logo' => null,
             'initials' => 'MQ',
-            'context' => 'Hybrid',
+            'location' => 'Hybrid',
             'highlights' => [
                 'Published about 40 apps, including GASC, Mal3bko and HMF.',
                 'Designed the shared component and networking layer that let new app variants be configured and released quickly.',
@@ -394,11 +400,13 @@ return [
         ],
         [
             'period' => 'Jan 2021 – Mar 2021',
+            'started_on' => '2021-01-01',
+            'ended_on' => '2021-03-01',
             'role' => 'Mobile Application Developer',
             'company' => 'Safwa Tech',
             'logo' => null,
             'initials' => 'ST',
-            'context' => 'Freelance',
+            'employment_type' => 'Freelance',
             'highlights' => [
                 'Built and published three Flutter apps: Kawid, Shaheen Real Estate and Avacation.',
             ],
@@ -406,11 +414,13 @@ return [
         ],
         [
             'period' => 'Mar 2019 – Sep 2019',
+            'started_on' => '2019-03-01',
+            'ended_on' => '2019-09-01',
             'role' => 'Flutter Developer',
             'company' => 'MeTask',
             'logo' => null,
             'initials' => 'MT',
-            'context' => 'Remote',
+            'location' => 'Remote',
             'highlights' => [
                 'Upgraded state management and fixed legacy navigation issues in the core products.',
                 'Added multipart media upload, plus local storage and caching so the app tolerates being offline.',

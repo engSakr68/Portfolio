@@ -19,24 +19,38 @@
                     <article class="card card-hover flex flex-col gap-4 p-6 sm:p-7">
                         <header class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                             <h3 class="font-display text-xl leading-snug font-semibold tracking-tight">
-                                {{ $job['company'] }}
-                                <span class="font-sans text-base font-normal tracking-normal text-subtle">· {{ $job['context'] }}</span>
+                                @if ($job['website'])
+                                    <a href="{{ $job['website'] }}" target="_blank" rel="noopener noreferrer" class="underline decoration-line-strong decoration-2 underline-offset-4 hover:text-accent-text hover:decoration-current">{{ $job['company'] }}<x-new-tab /></a>
+                                @else
+                                    {{ $job['company'] }}
+                                @endif
+                                @if ($job['context'])
+                                    <span class="font-sans text-base font-normal tracking-normal text-subtle">· {{ $job['context'] }}</span>
+                                @endif
                             </h3>
                             <p class="font-mono text-xs text-subtle tabular-nums">{{ $job['period'] }}</p>
                             <p class="w-full font-medium text-accent-text">{{ $job['role'] }}</p>
                         </header>
 
-                        <ul class="flex list-disc flex-col gap-2 pl-5 leading-relaxed text-pretty text-muted marker:text-accent">
-                            @foreach ($job['highlights'] as $highlight)
-                                <li>{{ $highlight }}</li>
-                            @endforeach
-                        </ul>
+                        @if ($job['description'])
+                            <p class="leading-relaxed text-pretty whitespace-pre-line text-muted">{{ $job['description'] }}</p>
+                        @endif
 
-                        <ul class="flex flex-wrap gap-1.5" aria-label="Technologies">
-                            @foreach ($job['tags'] as $tag)
-                                <li class="tag">{{ $tag }}</li>
-                            @endforeach
-                        </ul>
+                        @if ($job['highlights'])
+                            <ul class="flex list-disc flex-col gap-2 pl-5 leading-relaxed text-pretty text-muted marker:text-accent">
+                                @foreach ($job['highlights'] as $highlight)
+                                    <li>{{ $highlight }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+
+                        @if ($job['tags'])
+                            <ul class="flex flex-wrap gap-1.5" aria-label="Technologies">
+                                @foreach ($job['tags'] as $tag)
+                                    <li class="tag">{{ $tag }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </article>
                 </li>
             @endforeach

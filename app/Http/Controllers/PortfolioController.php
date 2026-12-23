@@ -17,14 +17,17 @@ class PortfolioController extends Controller
         $profile = $content->profile();
         $apps = collect($content->apps());
 
-        [$publishedApps, $otherApps] = $apps->partition(fn (array $app): bool => $app['links'] !== []);
+        // Apps with something to show get a card. The others only appear on the phone.
+        [$publishedApps, $otherApps] = $apps->partition(
+            fn (array $app): bool => $app['links'] !== [] || $app['screenshots'] !== [] || $app['is_featured'],
+        );
 
         return view('portfolio', [
             'profile' => $profile,
             'contactLinks' => $this->contactLinks($profile),
             'stats' => config('portfolio.stats'),
             'apps' => $apps,
-            'publishedApps' => $publishedApps,
+            'publishedApps' => $publishedApps->sortByDesc('is_featured'),
             'otherApps' => $otherApps,
             'industries' => config('portfolio.industries'),
             'expertise' => config('portfolio.expertise'),
@@ -33,6 +36,7 @@ class PortfolioController extends Controller
             'education' => config('portfolio.education'),
             'github' => $github->profile($profile['github']['username']),
             'cv' => $content->cv(),
+            'hasAdmin' => $content->usesDatabase,
         ]);
     }
 

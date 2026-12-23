@@ -145,6 +145,51 @@
                     @case('download')
                         <path d="M12 3v12M7 11l5 5 5-5M5 21h14" />
                         @break
+
+                    @case('globe')
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20z" />
+                        @break
+
+                    @case('lock')
+                        <rect x="4" y="11" width="16" height="10" rx="2.5" />
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                        @break
+
+                    @case('user')
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 21a8 8 0 0 1 16 0" />
+                        @break
+
+                    @case('document')
+                        <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7zM14 2v5h5M9 13h6M9 17h6" />
+                        @break
+
+                    @case('briefcase')
+                        <rect x="2" y="7" width="20" height="14" rx="2.5" />
+                        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20" />
+                        @break
+
+                    @case('plus')
+                        <path d="M12 5v14M5 12h14" />
+                        @break
+
+                    @case('pencil')
+                        <path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z" />
+                        @break
+
+                    @case('trash')
+                        <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />
+                        @break
+
+                    @case('eye')
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                        @break
+
+                    @case('eye-off')
+                        <path d="M17.9 17.9A10.1 10.1 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22" />
+                        @break
                 @endswitch
             </g>
     @endswitch

@@ -9,7 +9,7 @@
                 <span class="pt-2 text-sm text-white/75">My time in Cairo</span>
             </div>
 
-            <ul class="grid grid-cols-4 gap-y-3 pt-5">
+            <ul class="grid min-h-0 grid-cols-4 content-start gap-y-3 overflow-y-auto pt-5 pb-2 [scrollbar-color:rgb(255_255_255/0.35)_transparent] [scrollbar-width:thin]">
                 @foreach ($apps as $app)
                     <li>
                         <button type="button" data-open-app="{{ $app['slug'] }}" aria-label="About {{ $app['name'] }}" class="group flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-xl py-1 focus-visible:outline-2 focus-visible:outline-white">
@@ -20,7 +20,7 @@
                 @endforeach
             </ul>
 
-            <p class="mt-auto pb-3 text-center text-sm text-white/75">Tap an app to see what it does</p>
+            <p class="mt-auto pt-2 pb-3 text-center text-sm text-white/75">Tap an app to see what it does</p>
 
             <div class="grid grid-cols-4 justify-items-center rounded-[1.75rem] bg-white/12 py-2.5">
                 <a href="{{ $contactLinks['call']['href'] }}" aria-label="Call" class="dock-action bg-white text-cta"><x-icon name="call" class="size-6" /></a>
@@ -55,7 +55,7 @@
                     <div class="mt-auto flex flex-col gap-2">
                         @foreach ($app['links'] as $store => $url)
                             <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 font-semibold text-cta hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                                <x-icon :name="$store === 'App Store' ? 'app-store' : 'google-play'" class="size-4" />
+                                <x-store-icon :$store class="size-4" />
                                 Open {{ $store }}<x-new-tab />
                             </a>
                         @endforeach

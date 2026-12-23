@@ -33,7 +33,9 @@
 
         <main id="main">
             <x-portfolio.hero :$profile :$stats :$contactLinks :$cv />
-            <x-portfolio.apps :$apps :$publishedApps :$otherApps :$profile :$contactLinks />
+            @if ($apps->isNotEmpty())
+                <x-portfolio.apps :$apps :$publishedApps :$otherApps :$profile :$contactLinks />
+            @endif
             <x-portfolio.expertise :$expertise :$industries />
             <x-portfolio.experience :$experience :$education :$profile />
             <x-portfolio.full-stack :$stack />
@@ -41,6 +43,6 @@
             <x-portfolio.contact :$profile :$contactLinks />
         </main>
 
-        <x-portfolio.footer :$profile :$contactLinks />
+        <x-portfolio.footer :$profile :$contactLinks :$hasAdmin />
     </body>
 </html>

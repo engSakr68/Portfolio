@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Console\Commands;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -56,6 +57,35 @@ class ExportPortfolioTest extends TestCase
         $this->assertStringContainsString('<loc>https://portfolio.test</loc>', File::get("{$this->outputPath}/sitemap.xml"));
         $this->assertFileExists("{$this->outputPath}/404.html");
         $this->assertStringEndsWith("Sitemap: https://portfolio.test/sitemap.xml\n", File::get("{$this->outputPath}/robots.txt"));
+    }
+
+    public function test_export_publishes_the_configured_content_without_a_database(): void
+    {
+        $this->fakeGitHub();
+        config(['database.connections.sqlite.database' => dirname($this->publicPath).'/missing.sqlite']);
+        DB::purge('sqlite');
+
+        $this->artisan('portfolio:export', ['--output' => $this->outputPath])->assertSuccessful();
+
+        $page = File::get("{$this->outputPath}/index.html");
+
+        foreach (config('portfolio.apps') as $app) {
+            $this->assertStringContainsString("data-open-app=\"{$app['slug']}\"", $page);
+        }
+
+        $this->assertStringNotContainsString(route('cv.download'), $page);
+    }
+
+    public function test_export_leaves_out_links_that_need_a_server(): void
+    {
+        $this->fakeGitHub();
+
+        $this->artisan('portfolio:export', ['--output' => $this->outputPath])->assertSuccessful();
+
+        foreach (['index.html', '404.html'] as $page) {
+            $this->assertStringNotContainsString('/admin', File::get("{$this->outputPath}/{$page}"));
+            $this->assertStringNotContainsString('Download My CV', File::get("{$this->outputPath}/{$page}"));
+        }
     }
 
     public function test_export_copies_public_assets_but_not_server_files(): void
@@ -135,6 +165,19 @@ class ExportPortfolioTest extends TestCase
         $this->artisan('portfolio:export', ['--output' => $this->outputPath])
             ->expectsOutputToContain('[/] returned status 500 instead of 200.')
             ->assertFailed();
+    }
+
+    public function test_failed_export_keeps_the_earlier_export(): void
+    {
+        Exceptions::fake();
+        $this->fakeGitHub();
+        File::ensureDirectoryExists($this->outputPath);
+        File::put("{$this->outputPath}/index.html", 'earlier export');
+        config(['portfolio.profile' => null]);
+
+        $this->artisan('portfolio:export', ['--output' => $this->outputPath])->assertFailed();
+
+        $this->assertSame('earlier export', File::get("{$this->outputPath}/index.html"));
     }
 
     private function fakeGitHub(): void

@@ -2,10 +2,37 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ManagedInAdmin;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class PortfolioProject extends Model
 {
+    use ManagedInAdmin;
+
+    /**
+     * @var list<string>
+     */
+    public const PLATFORMS = ['Android', 'iOS', 'iPad', 'Web'];
+
+    /**
+     * The links a project can have, in the order the site shows them.
+     *
+     * @var list<string>
+     */
+    public const LINKS = ['Google Play', 'App Store', 'Website'];
+
+    /**
+     * A project card has room for this many screenshots.
+     */
+    public const MAX_SCREENSHOTS = 3;
+
+    protected $attributes = [
+        'screenshot_shape' => 'phone',
+        'is_featured' => false,
+        'is_published' => true,
+    ];
+
     protected $fillable = [
         'slug',
         'name',
@@ -20,8 +47,11 @@ class PortfolioProject extends Model
         'role',
         'category',
         'platforms',
+        'technologies',
         'summary',
         'links',
+        'is_featured',
+        'is_published',
         'sort_order',
     ];
 
@@ -30,8 +60,25 @@ class PortfolioProject extends Model
         return [
             'screenshots' => 'array',
             'platforms' => 'array',
-            'links' => 'array',
+            'technologies' => 'array',
+            'is_featured' => 'boolean',
+            'is_published' => 'boolean',
         ];
+    }
+
+    /**
+     * MySQL stores JSON keys in an order of its own, so the site's order is put back here.
+     *
+     * @return Attribute<array<string, string>, array<string, string>>
+     */
+    protected function links(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): array => collect(json_decode($value ?? '[]', true))
+                ->sortBy(fn (string $url, string $name): int|false => array_search($name, self::LINKS, true))
+                ->all(),
+            set: fn (?array $value): string => json_encode($value ?? [], JSON_THROW_ON_ERROR),
+        );
     }
 
     /**
@@ -53,8 +100,10 @@ class PortfolioProject extends Model
             'role' => $this->role,
             'category' => $this->category,
             'platforms' => $this->platforms ?? [],
+            'technologies' => $this->technologies ?? [],
             'summary' => $this->summary,
-            'links' => $this->links ?? [],
+            'links' => $this->links,
+            'is_featured' => $this->is_featured,
         ];
     }
 }

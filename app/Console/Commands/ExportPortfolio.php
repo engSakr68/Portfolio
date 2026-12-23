@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\PortfolioContent;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -14,8 +15,9 @@ use Symfony\Component\Finder\SplFileInfo;
  * Renders the portfolio into plain files that a static host such as Vercel can serve.
  *
  * Pages go through the real HTTP kernel, so the output matches what the Laravel
- * server would send. Only public assets are copied, and the export fails rather
- * than publish server files or a secret.
+ * server would send. A static host has no database, uploads or admin, so the
+ * content always comes from config/portfolio.php. Only public assets are copied,
+ * and the export fails rather than publish server files or a secret.
  */
 #[Signature('portfolio:export {--output=dist : Folder to write the static site to}')]
 #[Description('Render the portfolio into static files for hosting on Vercel')]
@@ -47,20 +49,25 @@ class ExportPortfolio extends Command
             $this->fail('The front-end assets are missing. Run "npm run build" first.');
         }
 
+        $this->laravel->instance(PortfolioContent::class, new PortfolioContent(usesDatabase: false));
+
+        // Render first, so a page that fails leaves the earlier export in place.
+        $pages = array_map(fn (array $page): string => $this->render($kernel, ...$page), self::PAGES);
+
         $files->deleteDirectory($output);
         $files->ensureDirectoryExists($output);
 
         $this->copyPublicFiles($files, $output);
 
-        foreach (self::PAGES as $file => [$path, $status]) {
-            $files->put("{$output}/{$file}", $this->render($kernel, $path, $status));
+        foreach ($pages as $file => $content) {
+            $files->put("{$output}/{$file}", $content);
         }
 
         $files->put("{$output}/robots.txt", $this->robots($files));
 
         $this->ensureNothingPrivateIsPublished($files, $output);
 
-        $this->components->info(sprintf('Exported the portfolio for [%s] to [%s].', config('app.url'), $output));
+        $this->components->info(sprintf('Exported the content of config/portfolio.php for [%s] to [%s].', config('app.url'), $output));
 
         return self::SUCCESS;
     }

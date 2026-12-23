@@ -15,8 +15,10 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'profile' => $content->profile(),
             'cv' => $content->cv(),
-            'projects' => PortfolioProject::query()->orderBy('sort_order')->orderBy('id')->get(),
-            'experiences' => PortfolioExperience::query()->orderBy('sort_order')->orderBy('id')->get(),
+            'projectCount' => PortfolioProject::query()->count(),
+            'publishedProjectCount' => PortfolioProject::query()->published()->count(),
+            'experienceCount' => PortfolioExperience::query()->count(),
+            'publishedExperienceCount' => PortfolioExperience::query()->published()->count(),
         ]);
     }
 }
