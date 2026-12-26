@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class AdminAuthTest extends TestCase
@@ -55,12 +56,22 @@ class AdminAuthTest extends TestCase
         Log::shouldNotHaveReceived('warning');
     }
 
-    public function test_other_emails_do_not_receive_a_code(): void
+    #[TestWith(['someone@example.com'])]
+    #[TestWith(['admin@example.com.attacker.test'])]
+    #[TestWith(['admin+other@example.com'])]
+    public function test_other_emails_are_refused_as_unauthorized(string $email): void
     {
         Mail::fake();
 
-        $this->post('/admin/login', ['email' => 'someone@example.com'])
-            ->assertRedirect(route('admin.login.verify'));
+        $this->from('/admin/login')
+            ->followingRedirects()
+            ->post('/admin/login', ['email' => $email])
+            ->assertOk()
+            ->assertSee('Sign in with a one-time code')
+            ->assertSee('Unauthorized. This email is not allowed to sign in.');
+
+        $this->get('/admin/login/verify')->assertRedirect(route('admin.login'));
+        $this->postJson('/admin/login', ['email' => $email])->assertForbidden();
 
         Mail::assertNothingSent();
         $this->assertSame(0, AdminOtpCode::query()->count());

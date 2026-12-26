@@ -1,4 +1,4 @@
-<x-admin-layout title="Sign in with a one-time code" lead="Enter the admin email. If it matches, a six-digit code is sent to that inbox.">
+<x-admin-layout title="Sign in with a one-time code" lead="Enter the admin email to get a six-digit code. Any other email is refused.">
     <form method="POST" action="{{ route('admin.login.store') }}" class="card flex flex-col gap-5 p-6">
         @csrf
         <x-admin.field name="email" label="Email" type="email" required autofocus autocomplete="username" />

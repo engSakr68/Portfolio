@@ -47,7 +47,7 @@ class LoginController extends Controller
 
         return redirect()
             ->route('admin.login.verify')
-            ->with('status', 'If that email can sign in, a code is on its way.');
+            ->with('status', 'Email accepted. Enter your login code below.');
     }
 
     public function verifyForm(Request $request, AdminOtp $otp): View|RedirectResponse

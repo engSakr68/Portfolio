@@ -132,23 +132,33 @@ class AdminOtpTest extends TestCase
         $this->assertTrue($this->otp->verify('admin-browser', $code));
     }
 
-    public function test_other_emails_get_the_same_answer_as_the_administrator(): void
+    public function test_refused_emails_do_not_use_up_the_administrators_codes(): void
     {
-        $admin = $this->post('/admin/login', ['email' => config('admin.email')]);
-        $adminStatus = session('status');
-        $this->flushSession();
+        for ($request = 1; $request <= 11; $request++) {
+            $this->assertThrows(
+                fn () => $this->otp->issue('someone@example.org', 'browser'),
+                ValidationException::class,
+                'Unauthorized.',
+            );
+        }
 
-        $stranger = $this->post('/admin/login', ['email' => 'someone@example.org']);
+        $this->assertTrue($this->otp->verify('browser', $this->requestCode('browser')));
+    }
 
-        $stranger->assertRedirect($admin->headers->get('Location'))->assertSessionHas('status', $adminStatus);
-        Mail::assertSentCount(1);
+    public function test_administrators_email_is_accepted_in_any_letter_case(): void
+    {
+        $this->post('/admin/login', ['email' => strtoupper(config('admin.email'))])
+            ->assertRedirect('/admin/login/verify')
+            ->assertSessionHasNoErrors();
+
+        Mail::assertSent(AdminLoginCodeMail::class, config('admin.email'));
     }
 
     public function test_nobody_can_sign_in_when_no_admin_email_is_configured(): void
     {
         config(['admin.email' => null]);
 
-        $this->otp->issue('', 'browser');
+        $this->assertThrows(fn () => $this->otp->issue('', 'browser'), ValidationException::class);
 
         $this->assertFalse($this->otp->isAdminEmail(''));
         $this->assertDatabaseEmpty('admin_otp_codes');

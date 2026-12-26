@@ -41,22 +41,24 @@ class AdminOtp
     /**
      * Email a login code to the administrator.
      *
-     * Any other address goes through the same limits and gets the same answer,
-     * but nothing is created or sent.
+     * Any other address is refused before the limits below, so strangers can't use up
+     * the administrator's codes. The route's own throttle still slows them down.
      *
      * @throws ValidationException
      */
     public function issue(string $email, string $browser): void
     {
+        if (! $this->isAdminEmail($email)) {
+            throw ValidationException::withMessages([
+                'email' => 'Unauthorized. This email is not allowed to sign in.',
+            ])->status(403);
+        }
+
         $this->ensureCodeCanBeRequested($browser);
 
         RateLimiter::hit($this->resendKey($browser), (int) config('admin.otp_resend_seconds'));
         RateLimiter::hit(self::HOURLY_CODES, 60 * 60);
         RateLimiter::hit(self::DAILY_CODES, 24 * 60 * 60);
-
-        if (! $this->isAdminEmail($email)) {
-            return;
-        }
 
         $this->forgetOldCodes($browser);
 
