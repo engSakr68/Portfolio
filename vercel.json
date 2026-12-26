@@ -8,7 +8,16 @@
     "git": {
         "deploymentEnabled": false
     },
+    "rewrites": [
+        { "source": "/cv", "destination": "/cv.pdf" }
+    ],
     "headers": [
+        {
+            "source": "/cv",
+            "headers": [
+                { "key": "Content-Disposition", "value": "attachment; filename=\"Mohamed_Saber_CV.pdf\"" }
+            ]
+        },
         {
             "source": "/build/(.*)",
             "headers": [

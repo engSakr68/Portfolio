@@ -16,7 +16,7 @@ class PortfolioControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Mohamed Saber');
-        $response->assertSee('Senior Flutter Engineer');
+        $response->assertSeeTextInOrder(['Senior Full-Stack Developer', '/', 'AI-Powered']);
         $response->assertSee('href="mailto:mohamedsabersakr@gmail.com"', false);
         $response->assertSee('href="https://www.linkedin.com/in/mohamed-saber-10b646252/"', false);
         $response->assertSee('href="https://github.com/engSakr68"', false);
@@ -56,6 +56,23 @@ class PortfolioControllerTest extends TestCase
         $response->assertSee('<link rel="canonical" href="'.route('home').'">', false);
         $response->assertSee('<meta property="og:image" content="'.asset('images/og-image.png').'">', false);
         $response->assertSee('"@type":"Person","name":"Mohamed Saber"', false);
+    }
+
+    public function test_page_uses_one_headline_everywhere(): void
+    {
+        $this->fakeGitHub();
+        config([
+            'portfolio.profile.title' => 'Test Headline / Second Part',
+            'portfolio.profile.description' => 'Test description.',
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertSee('<title>Mohamed Saber | Test Headline / Second Part</title>', false);
+        $response->assertSee('<meta property="og:title" content="Mohamed Saber | Test Headline / Second Part">', false);
+        $response->assertSee('<meta property="og:image:alt" content="Mohamed Saber, Test Headline / Second Part">', false);
+        $response->assertSee('"jobTitle":"Test Headline / Second Part"', false);
+        $response->assertDontSee('Senior Full-Stack Developer');
     }
 
     public function test_only_apps_with_store_links_are_offered_for_download(): void

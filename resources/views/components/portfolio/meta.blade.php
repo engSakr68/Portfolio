@@ -1,7 +1,7 @@
 @props(['profile'])
 
 @php
-    $title = $profile['name'].' | '.$profile['roles'][0].' · '.$profile['roles'][1];
+    $title = $profile['name'].' | '.$profile['title'];
     $image = asset('images/og-image.png');
 
     $person = [
@@ -50,5 +50,7 @@
 
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ route('manifest') }}">
+<meta name="apple-mobile-web-app-title" content="{{ $profile['name'] }}">
 
 <script type="application/ld+json">{!! json_encode($person, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>

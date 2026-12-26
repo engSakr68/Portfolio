@@ -27,13 +27,15 @@ class SaveExperienceRequest extends FormRequest
      */
     public function rules(): array
     {
+        $dateIsNeeded = $this->keepsPeriod() ? 'nullable' : 'required';
+
         return [
             'company' => ['required', 'string', 'max:120'],
             'role' => ['required', 'string', 'max:120'],
             'employment_type' => ['nullable', 'string', Rule::in(PortfolioExperience::EMPLOYMENT_TYPES)],
-            'started_on' => ['required', 'date_format:Y-m'],
+            'started_on' => [$dateIsNeeded, 'date_format:Y-m'],
             'is_current' => ['boolean'],
-            'ended_on' => ['exclude_if:is_current,1', 'required', 'date_format:Y-m', 'after_or_equal:started_on'],
+            'ended_on' => ['exclude_if:is_current,1', $dateIsNeeded, 'date_format:Y-m', 'after_or_equal:started_on'],
             'location' => ['nullable', 'string', 'max:80'],
             'context' => ['nullable', 'string', 'max:80'],
             'description' => ['nullable', 'string', 'max:2000'],
@@ -83,17 +85,11 @@ class SaveExperienceRequest extends FormRequest
      */
     public function details(): array
     {
-        $start = Carbon::createFromFormat('!Y-m', $this->validated('started_on'));
-        $end = $this->boolean('is_current') ? null : Carbon::createFromFormat('!Y-m', $this->validated('ended_on'));
-
         return [
+            ...$this->dates(),
             'company' => $this->validated('company'),
             'role' => $this->validated('role'),
             'employment_type' => $this->validated('employment_type'),
-            'started_on' => $start,
-            'ended_on' => $end,
-            'is_current' => $this->boolean('is_current'),
-            'period' => PortfolioExperience::formatPeriod($start, $end),
             'location' => $this->validated('location'),
             'context' => $this->validated('context'),
             'description' => $this->validated('description'),
@@ -103,6 +99,40 @@ class SaveExperienceRequest extends FormRequest
             'initials' => $this->validated('initials') ?? $this->initialsOf($this->validated('company')),
             'is_published' => $this->boolean('is_published'),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function dates(): array
+    {
+        if ($this->keepsPeriod()) {
+            return [];
+        }
+
+        $start = Carbon::createFromFormat('!Y-m', $this->validated('started_on'));
+        $end = $this->boolean('is_current') ? null : Carbon::createFromFormat('!Y-m', $this->validated('ended_on'));
+
+        return [
+            'started_on' => $start,
+            'ended_on' => $end,
+            'is_current' => $this->boolean('is_current'),
+            'period' => PortfolioExperience::formatPeriod($start, $end),
+        ];
+    }
+
+    /**
+     * Whether a job without known months is being saved with its dates still blank.
+     */
+    private function keepsPeriod(): bool
+    {
+        $experience = $this->route('experience');
+
+        return $experience instanceof PortfolioExperience
+            && $experience->hasOnlyPeriod()
+            && ! $this->filled('started_on')
+            && ! $this->filled('ended_on')
+            && ! $this->boolean('is_current');
     }
 
     private function initialsOf(string $company): string

@@ -55,6 +55,8 @@ class ExportPortfolioTest extends TestCase
         $this->assertStringContainsString('Mohamed Saber', File::get("{$this->outputPath}/index.html"));
         $this->assertStringContainsString('<link rel="canonical" href="https://portfolio.test">', File::get("{$this->outputPath}/index.html"));
         $this->assertStringContainsString('<loc>https://portfolio.test</loc>', File::get("{$this->outputPath}/sitemap.xml"));
+        $this->assertSame('https://portfolio.test', File::json("{$this->outputPath}/portfolio.json")['website_url']);
+        $this->assertFileExists("{$this->outputPath}/site.webmanifest");
         $this->assertFileExists("{$this->outputPath}/404.html");
         $this->assertStringEndsWith("Sitemap: https://portfolio.test/sitemap.xml\n", File::get("{$this->outputPath}/robots.txt"));
     }

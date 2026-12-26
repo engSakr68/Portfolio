@@ -53,8 +53,8 @@ class AdminExperienceTest extends TestCase
 
             $this->put("/admin/experience/{$job->id}", [
                 ...$job->only('company', 'role', 'employment_type', 'location', 'context', 'initials'),
-                'started_on' => $job->started_on->format('Y-m'),
-                'ended_on' => $job->ended_on->format('Y-m'),
+                'started_on' => $job->started_on?->format('Y-m'),
+                'ended_on' => $job->ended_on?->format('Y-m'),
                 'highlights' => implode("\n", $job->highlights),
                 'tags' => implode(', ', $job->tags),
                 'is_published' => 1,
@@ -66,11 +66,41 @@ class AdminExperienceTest extends TestCase
 
     public function test_starting_periods_match_their_dates(): void
     {
-        foreach (config('portfolio.experience') as $job) {
+        $datedJobs = array_filter(config('portfolio.experience'), fn (array $job): bool => isset($job['started_on']));
+
+        $this->assertNotEmpty($datedJobs);
+
+        foreach ($datedJobs as $job) {
             $model = new PortfolioExperience($job);
 
             $this->assertSame($job['period'], PortfolioExperience::formatPeriod($model->started_on, $model->ended_on));
         }
+    }
+
+    public function test_job_known_only_by_its_year_can_be_given_real_dates(): void
+    {
+        $job = PortfolioExperience::query()->inDisplayOrder()->first();
+        $job->update(['period' => '2018', 'started_on' => null, 'ended_on' => null]);
+
+        $this->get("/admin/experience/{$job->id}")->assertSee('The site shows “2018”.');
+
+        $this->put("/admin/experience/{$job->id}", $this->details(['started_on' => '2018-06', 'ended_on' => '']))
+            ->assertSessionHasErrors('ended_on');
+        $this->assertSame('2018', $job->refresh()->period);
+
+        $this->put("/admin/experience/{$job->id}", $this->details(['started_on' => '2018-06', 'ended_on' => '2018-08']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame('Jun 2018 – Aug 2018', $job->refresh()->period);
+    }
+
+    public function test_dated_job_cannot_lose_its_dates(): void
+    {
+        $job = PortfolioExperience::query()->where('company', 'PayChoice')->first();
+
+        $this->put("/admin/experience/{$job->id}", $this->details(['started_on' => '', 'ended_on' => '']))
+            ->assertSessionHasErrors(['started_on', 'ended_on']);
+
+        $this->assertSame('Mar 2023 – Nov 2026', $job->refresh()->period);
     }
 
     public function test_uploaded_logo_is_used_until_it_is_removed(): void
@@ -105,7 +135,7 @@ class AdminExperienceTest extends TestCase
     {
         $this->post('/admin/experience', $this->details($input))->assertSessionHasErrors($field);
 
-        $this->assertSame(4, PortfolioExperience::query()->count());
+        $this->assertDatabaseCount('portfolio_experiences', count(config('portfolio.experience')));
     }
 
     /**
@@ -134,10 +164,10 @@ class AdminExperienceTest extends TestCase
         $this->get('/')->assertDontSee('MeTask');
 
         $this->patch("/admin/experience/{$job->id}/move", ['direction' => 'up']);
-        $this->assertSame(['PayChoice', 'MolTaqa', 'MeTask', 'Safwa Tech'], $order());
+        $this->assertSame(['PayChoice', 'Simaat', 'MolTaqa', 'MeTask', 'Safwa Tech', 'Al Riyadh (Elryad)'], $order());
 
         $this->delete("/admin/experience/{$job->id}")->assertRedirect('/admin/experience');
-        $this->assertSame(['PayChoice', 'MolTaqa', 'Safwa Tech'], $order());
+        $this->assertSame(['PayChoice', 'Simaat', 'MolTaqa', 'Safwa Tech', 'Al Riyadh (Elryad)'], $order());
     }
 
     /**

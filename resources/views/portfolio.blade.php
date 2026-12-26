@@ -44,5 +44,6 @@
         </main>
 
         <x-portfolio.footer :$profile :$contactLinks :$hasAdmin />
+        <x-portfolio.install-app :app="config('portfolio.mobile_app')" />
     </body>
 </html>

@@ -21,8 +21,11 @@
         </x-admin.section>
 
         <x-admin.section title="Dates">
+            @if ($experience->hasOnlyPeriod())
+                <p class="text-sm leading-relaxed text-muted">The site shows “{{ $experience->period }}”. Leave both dates empty to keep it, or choose months to replace it.</p>
+            @endif
             <div class="grid gap-5 sm:grid-cols-2">
-                <x-admin.field name="started_on" label="Start" type="month" :value="$experience->started_on?->format('Y-m')" required placeholder="2023-03" pattern="[0-9]{4}-[0-9]{2}" />
+                <x-admin.field name="started_on" label="Start" type="month" :value="$experience->started_on?->format('Y-m')" :required="! $experience->hasOnlyPeriod()" placeholder="2023-03" pattern="[0-9]{4}-[0-9]{2}" />
                 <div data-end-date>
                     <x-admin.field name="ended_on" label="End" :optional="false" type="month" :value="$experience->ended_on?->format('Y-m')" placeholder="2024-11" pattern="[0-9]{4}-[0-9]{2}" />
                 </div>

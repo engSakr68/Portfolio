@@ -13,10 +13,12 @@
 
             <div class="flex flex-col gap-5">
                 <h1 id="hero-heading" class="animate-rise font-display text-[clamp(3.25rem,9vw,6rem)] leading-[0.92] font-bold tracking-[-0.05em] [animation-delay:60ms]">{{ $profile['name'] }}</h1>
-                <p class="animate-rise text-lg leading-snug font-medium text-pretty text-muted [animation-delay:120ms] sm:text-xl">
-                    <span class="text-accent-text">{{ $profile['roles'][0] }}</span>
-                    @foreach (array_slice($profile['roles'], 1) as $role)
-                        <span aria-hidden="true" class="px-1 text-line-strong">/</span> <span class="inline-block">{{ $role }}</span>
+                <p class="animate-rise text-[clamp(0.875rem,4.45vw,1.125rem)] leading-snug font-medium text-pretty text-muted [animation-delay:120ms] sm:text-xl">
+                    @foreach (explode(' / ', $profile['title']) as $part)
+                        @if (! $loop->first)
+                            <span class="text-muted/60 sm:px-1">/</span>
+                        @endif
+                        <span @class(['inline-block', 'text-accent-text' => $loop->first])>{{ $part }}</span>
                     @endforeach
                 </p>
             </div>

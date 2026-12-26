@@ -6,6 +6,7 @@ use App\Models\PortfolioCv;
 use App\Models\PortfolioExperience;
 use App\Models\PortfolioProfile;
 use App\Models\PortfolioProject;
+use App\Support\PortfolioAsset;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -19,8 +20,12 @@ class PortfolioContent
 
     /**
      * @param  bool  $usesDatabase  Pass false to read config/portfolio.php only and never open a database connection.
+     * @param  bool  $hasAdmin  Pass false for a static copy of the site, which has no admin to link to.
      */
-    public function __construct(public readonly bool $usesDatabase = true) {}
+    public function __construct(
+        private readonly bool $usesDatabase = true,
+        public readonly bool $hasAdmin = true,
+    ) {}
 
     /**
      * Whether the database holds the content. From then on a list the admin emptied stays empty.
@@ -94,6 +99,25 @@ class PortfolioContent
             : collect(config('portfolio.experience'))->map(fn (array $job): PortfolioExperience => new PortfolioExperience($job));
 
         return $jobs->map(fn (PortfolioExperience $job): array => $job->toPortfolioArray())->values()->all();
+    }
+
+    /**
+     * The uploaded images visitors can see, as paths on the upload disk. Hidden projects and jobs are left out.
+     *
+     * @return list<string>
+     */
+    public function uploadedImages(): array
+    {
+        $profile = $this->profile();
+
+        return collect($this->apps())
+            ->flatMap(fn (array $app): array => [$app['icon'], ...$app['screenshots']])
+            ->push($profile['photo'], $profile['avatar'], ...array_column($this->experience(), 'logo'))
+            ->filter(fn (?string $path): bool => str_starts_with((string) $path, PortfolioAsset::UPLOAD_PREFIX))
+            ->map(fn (string $path): string => substr($path, strlen(PortfolioAsset::UPLOAD_PREFIX)))
+            ->unique()
+            ->values()
+            ->all();
     }
 
     public function cv(): ?PortfolioCv

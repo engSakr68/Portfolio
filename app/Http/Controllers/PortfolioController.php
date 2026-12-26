@@ -36,7 +36,7 @@ class PortfolioController extends Controller
             'education' => config('portfolio.education'),
             'github' => $github->profile($profile['github']['username']),
             'cv' => $content->cv(),
-            'hasAdmin' => $content->usesDatabase,
+            'hasAdmin' => $content->hasAdmin,
         ]);
     }
 

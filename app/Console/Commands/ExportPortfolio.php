@@ -3,23 +3,28 @@
 namespace App\Console\Commands;
 
 use App\Services\PortfolioContent;
+use App\Support\PortfolioAsset;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Finder\SplFileInfo;
 
 /**
  * Renders the portfolio into plain files that a static host such as Vercel can serve.
  *
  * Pages go through the real HTTP kernel, so the output matches what the Laravel
- * server would send. A static host has no database, uploads or admin, so the
- * content always comes from config/portfolio.php. Only public assets are copied,
- * and the export fails rather than publish server files or a secret.
+ * server would send. A static host has no database or admin. The content comes
+ * from config/portfolio.php or, with --from-admin, from what this computer's admin
+ * saved, along with the images and CV visitors can see. The export fails rather
+ * than publish server files or a secret.
  */
-#[Signature('portfolio:export {--output=dist : Folder to write the static site to}')]
+#[Signature('portfolio:export
+    {--output=dist : Folder to write the static site to}
+    {--from-admin : Publish what was saved in the admin on this computer instead of config/portfolio.php}')]
 #[Description('Render the portfolio into static files for hosting on Vercel')]
 class ExportPortfolio extends Command
 {
@@ -31,8 +36,15 @@ class ExportPortfolio extends Command
     private const PAGES = [
         'index.html' => ['/', 200],
         'sitemap.xml' => ['/sitemap.xml', 200],
+        'portfolio.json' => ['/portfolio.json', 200],
+        'site.webmanifest' => ['/site.webmanifest', 200],
         '404.html' => ['/this-page-does-not-exist', 404],
     ];
+
+    /**
+     * Where the CV is saved. vercel.json serves it at /cv, the address the pages link to.
+     */
+    private const CV_FILE = 'cv.pdf';
 
     /**
      * Files in the public folder that only make sense on a PHP server.
@@ -49,25 +61,33 @@ class ExportPortfolio extends Command
             $this->fail('The front-end assets are missing. Run "npm run build" first.');
         }
 
-        $this->laravel->instance(PortfolioContent::class, new PortfolioContent(usesDatabase: false));
+        $content = new PortfolioContent(usesDatabase: (bool) $this->option('from-admin'), hasAdmin: false);
+        $this->laravel->instance(PortfolioContent::class, $content);
 
-        // Render first, so a page that fails leaves the earlier export in place.
+        // Render and read everything first, so a failure leaves the earlier export in place.
         $pages = array_map(fn (array $page): string => $this->render($kernel, ...$page), self::PAGES);
+        $uploads = $this->uploads($content);
 
         $files->deleteDirectory($output);
         $files->ensureDirectoryExists($output);
 
         $this->copyPublicFiles($files, $output);
 
-        foreach ($pages as $file => $content) {
-            $files->put("{$output}/{$file}", $content);
+        foreach ([...$pages, ...$uploads] as $file => $contents) {
+            $files->ensureDirectoryExists(dirname("{$output}/{$file}"));
+            $files->put("{$output}/{$file}", $contents);
         }
 
         $files->put("{$output}/robots.txt", $this->robots($files));
 
         $this->ensureNothingPrivateIsPublished($files, $output);
 
-        $this->components->info(sprintf('Exported the content of config/portfolio.php for [%s] to [%s].', config('app.url'), $output));
+        $this->components->info(sprintf(
+            'Exported the content of %s for [%s] to [%s].',
+            $content->isManaged() ? 'the admin' : 'config/portfolio.php',
+            config('app.url'),
+            $output,
+        ));
 
         return self::SUCCESS;
     }
@@ -111,6 +131,27 @@ class ExportPortfolio extends Command
                 $files->copyDirectory($directory, "{$output}/".basename($directory));
             }
         }
+    }
+
+    /**
+     * Read the uploaded images and the CV that visitors can see.
+     *
+     * @return array<string, string> The contents of each file, keyed by its path in the export.
+     */
+    private function uploads(PortfolioContent $content): array
+    {
+        $uploads = [];
+
+        foreach ($content->uploadedImages() as $path) {
+            $uploads[PortfolioAsset::UPLOAD_PREFIX.$path] = Storage::disk(PortfolioAsset::UPLOAD_DISK)->get($path)
+                ?? $this->fail("The uploaded image [{$path}] is missing. Upload it again in the admin.");
+        }
+
+        if ($cv = $content->cv()) {
+            $uploads[self::CV_FILE] = Storage::disk($cv->disk)->get($cv->path);
+        }
+
+        return $uploads;
     }
 
     private function render(Kernel $kernel, string $path, int $expectedStatus): string

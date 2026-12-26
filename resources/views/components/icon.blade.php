@@ -130,6 +130,10 @@
                         <path d="M12 6v6l4 2" />
                         @break
 
+                    @case('share')
+                        <path d="M12 15V3M8 7l4-4 4 4M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2" />
+                        @break
+
                     @case('app-store')
                         <path d="M9.5 4.5 16 16M14.5 4.5 7 17.5M5.5 13.5h9M17.5 13.5H19M16.5 17.5l1 1.5" />
                         @break

@@ -53,6 +53,14 @@ class PortfolioExperience extends Model
     }
 
     /**
+     * Whether the job is dated only by its period, such as "2018", because its months aren't known.
+     */
+    public function hasOnlyPeriod(): bool
+    {
+        return $this->exists && $this->started_on === null;
+    }
+
+    /**
      * Write dates the way the page shows them, such as "Mar 2023 – Present".
      */
     public static function formatPeriod(CarbonInterface $start, ?CarbonInterface $end): string

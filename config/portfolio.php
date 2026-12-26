@@ -9,22 +9,17 @@ return [
     |
     | The content the site starts with. The first admin login copies the apps,
     | experience and photo into the database; edit those in the admin from then
-    | on. The static export always reads them from this file. The content
-    | comes from the public LinkedIn profile and the store listings linked
-    | below. Only add facts that can be checked.
+    | on. The static export reads them from this file unless it is run with
+    | --from-admin. The content comes from the public LinkedIn profile and
+    | the store listings linked below. Only add facts that can be checked.
     |
     */
 
     'profile' => [
         'name' => 'Mohamed Saber',
         'first_name' => 'Mohamed',
-        'title' => 'Senior Flutter Engineer',
-        'roles' => [
-            'Senior Flutter Engineer',
-            'Mobile Software Architect',
-            'AI-Powered Full-Stack Developer',
-        ],
-        'description' => 'Senior Flutter engineer with 8 years and 40+ published apps across fintech, real estate and enterprise, now building full-stack with Laravel, React and AI.',
+        'title' => 'Senior Full-Stack Developer / AI-Powered',
+        'description' => 'Senior Full-Stack Developer / AI-Powered. 8 years of Flutter and 40+ published apps across fintech, real estate and enterprise, now with Laravel, React and AI.',
         'summary' => 'I’ve spent 8 years building Flutter apps for fintech, real estate, e-commerce and enterprise teams, and shipped more than 40 of them to Google Play and the App Store. Now I’m extending that work to the backend and the web with Laravel, React and AI-assisted development.',
         'availability' => 'Open to senior Flutter, mobile architecture and full-stack roles',
         'location' => 'Cairo, Egypt',
@@ -38,6 +33,21 @@ return [
             'username' => 'engSakr68',
             'url' => 'https://github.com/engSakr68',
         ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mobile app
+    |--------------------------------------------------------------------------
+    |
+    | The Flutter version of this site. It reads its content from
+    | /portfolio.json, so publishing the site updates the app too.
+    |
+    */
+
+    'mobile_app' => [
+        'android_url' => 'https://github.com/engSakr68/portfolio-app/releases/latest/download/mohamed-saber-portfolio.apk',
+        'source_url' => 'https://github.com/engSakr68/portfolio-app',
     ],
 
     'stats' => [
@@ -141,8 +151,8 @@ return [
                 'images/apps/frontdesk-3.webp',
             ],
             'screenshot_shape' => 'tablet',
-            'company' => null,
-            'role' => null,
+            'company' => 'PayChoice',
+            'role' => 'Main mobile engineer',
             'category' => 'Productivity',
             'platforms' => ['Android', 'iPad'],
             'summary' => 'GymLeads FrontDesk helps you run a smooth sign-in at your gym or fitness studio.',
@@ -376,11 +386,26 @@ return [
             'initials' => 'PC',
             'context' => 'Australian fintech',
             'highlights' => [
-                'Main mobile engineer on Member360, M360 Scanner and GymLeads Companion.',
+                'Main mobile engineer on Member360, M360 Scanner, GymLeads Companion and GymLeads FrontDesk.',
                 'Built payment features with Clean Architecture and Bloc/Cubit, on top of REST APIs, Firebase and SDKs such as OpenPath.',
                 'Owned store releases end to end: signing, provisioning, compliance and rollout.',
             ],
             'tags' => ['Flutter', 'Clean Architecture', 'Bloc/Cubit', 'REST', 'Firebase'],
+        ],
+        [
+            'period' => 'Mar 2023 – Mar 2024',
+            'started_on' => '2023-03-01',
+            'ended_on' => '2024-03-01',
+            'role' => 'Flutter Engineer (part-time)',
+            'company' => 'Simaat',
+            'logo' => null,
+            'initials' => 'SM',
+            'employment_type' => 'Freelance',
+            'location' => 'Remote',
+            'highlights' => [
+                'Worked on real-estate products in Flutter, including mapping features, alongside the PayChoice role.',
+            ],
+            'tags' => ['Flutter', 'Maps'],
         ],
         [
             'period' => 'Oct 2019 – Feb 2023',
@@ -426,6 +451,20 @@ return [
                 'Added multipart media upload, plus local storage and caching so the app tolerates being offline.',
             ],
             'tags' => ['Flutter', 'Offline caching'],
+        ],
+        [
+            'period' => '2018',
+            'role' => 'Mobile Development Intern',
+            'company' => 'Al Riyadh (Elryad)',
+            'logo' => null,
+            'initials' => 'AR',
+            'employment_type' => 'Internship',
+            'location' => 'Egypt',
+            'highlights' => [
+                'Trained for three months in the mobile development lifecycle and object-oriented programming.',
+                'Built early e-commerce apps in Flutter.',
+            ],
+            'tags' => ['Flutter'],
         ],
     ],
 
