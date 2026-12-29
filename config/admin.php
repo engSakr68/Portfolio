@@ -7,13 +7,13 @@ return [
     | Administrator
     |--------------------------------------------------------------------------
     |
-    | The only address that can sign in to the admin. It is read from the
-    | server's environment and never from the browser. Nobody can sign in
-    | while it is empty.
+    | The only address that can sign in to the admin. It is never read from
+    | the browser. ADMIN_EMAIL on the server replaces the address below, and
+    | leaving it empty keeps this one.
     |
     */
 
-    'email' => env('ADMIN_EMAIL'),
+    'email' => env('ADMIN_EMAIL') ?: 'mohamedsabersakr@gmail.com',
 
     /*
     |--------------------------------------------------------------------------

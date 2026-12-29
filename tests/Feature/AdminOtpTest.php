@@ -11,6 +11,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
+use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -152,6 +153,21 @@ class AdminOtpTest extends TestCase
             ->assertSessionHasNoErrors();
 
         Mail::assertSent(AdminLoginCodeMail::class, config('admin.email'));
+    }
+
+    #[TestWith(['', 'mohamedsabersakr@gmail.com'])]
+    #[TestWith(['someone@example.org', 'someone@example.org'])]
+    public function test_owner_is_the_administrator_unless_the_server_names_another(string $setting, string $administrator): void
+    {
+        $original = [$_ENV['ADMIN_EMAIL'] ?? null, $_SERVER['ADMIN_EMAIL'] ?? null];
+
+        try {
+            $_ENV['ADMIN_EMAIL'] = $_SERVER['ADMIN_EMAIL'] = $setting;
+
+            $this->assertSame($administrator, (require config_path('admin.php'))['email']);
+        } finally {
+            [$_ENV['ADMIN_EMAIL'], $_SERVER['ADMIN_EMAIL']] = $original;
+        }
     }
 
     public function test_nobody_can_sign_in_when_no_admin_email_is_configured(): void
