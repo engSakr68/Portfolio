@@ -58,6 +58,45 @@ class PortfolioControllerTest extends TestCase
         $response->assertSee('"@type":"Person","name":"Mohamed Saber"', false);
     }
 
+    public function test_page_loads_google_analytics_with_the_configured_id(): void
+    {
+        $this->fakeGitHub();
+        config(['services.google_analytics.id' => 'G-TEST123456']);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('src="https://www.googletagmanager.com/gtag/js?id=G-TEST123456"', false);
+        $response->assertSeeInOrder([
+            "ad_storage: 'denied'",
+            "analytics_storage: 'denied', region:",
+            "gtag('config', 'G-TEST123456')",
+        ], false);
+    }
+
+    public function test_page_loads_no_analytics_without_an_id(): void
+    {
+        $this->fakeGitHub();
+        config(['services.google_analytics.id' => null]);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertDontSee('googletagmanager.com', false);
+        $response->assertDontSee('gtag(', false);
+    }
+
+    public function test_admin_login_is_never_tracked(): void
+    {
+        config(['services.google_analytics.id' => 'G-TEST123456']);
+
+        $response = $this->get(route('admin.login'));
+
+        $response->assertOk();
+        $response->assertDontSee('googletagmanager.com', false);
+        $response->assertDontSee('G-TEST123456', false);
+    }
+
     public function test_page_uses_one_headline_everywhere(): void
     {
         $this->fakeGitHub();

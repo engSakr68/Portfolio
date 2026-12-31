@@ -33,6 +33,11 @@ return [
         'token' => env('GITHUB_TOKEN'),
     ],
 
+    'google_analytics' => [
+        // Optional. The "G-..." Measurement ID of the site's web stream. Empty turns analytics off.
+        'id' => env('GOOGLE_ANALYTICS_ID'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
